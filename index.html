@@ -1220,19 +1220,51 @@
       border-left: none;
       border-top: 3px solid var(--ink);
     }
-    .brand { display: none; }
-    /* Clean 2-row topbar on mobile: zero overlap between stats and action buttons! */
+    /* Clean 2-row topbar on mobile:
+       Row 1: HENRY LIFTS! brand (left) + action buttons (right)
+       Row 2: Full-width scrollable stats strip (zero overlap!) */
     #topbar {
       padding: 5px 6px;
-      gap: 4px;
-      flex-direction: column;
-      align-items: stretch;
-      flex-wrap: nowrap;
+      gap: 4px 6px;
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
       border-bottom-width: 3px;
     }
+    .brand {
+      display: flex;
+      order: 1;
+      padding-right: 0;
+      border-right: none;
+      gap: 6px;
+      align-items: center;
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-width: 2px;
+      font-size: 14px;
+    }
+    .brand-title strong {
+      font-size: 13px;
+      text-shadow: 1px 1px 0 var(--ink);
+    }
+    .brand-title span {
+      display: none;
+    }
+    .top-actions {
+      order: 2;
+      width: auto;
+      margin-left: auto;
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+      gap: 4px;
+    }
     .stat-strip {
+      order: 3;
       width: 100%;
-      flex: none;
+      flex: 1 0 100%;
       flex-wrap: nowrap;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -1253,13 +1285,6 @@
     .stat-label { font-size: 7.5px; }
     .stat-value { font-size: 13px; }
     .stat-sub { font-size: 8px; }
-    .top-actions {
-      width: 100%;
-      display: flex;
-      justify-content: flex-end;
-      flex-shrink: 0;
-      gap: 5px;
-    }
     .icon-btn {
       padding: 3px 8px;
       min-width: 34px;
