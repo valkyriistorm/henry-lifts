@@ -3167,16 +3167,41 @@
   let lastBarbellName = '';
   let heavyTremorTimer = 0;
 
+  /* =========================================================================
+   * BALANCE v10 (single source of truth for pacing & scaling!)
+   * ========================================================================= */
+  const BALANCE = {
+    broBaseGps: [1.5, 2.8, 5, 9, 17, 34, 75, 200, 670, 2800, 14000, 83000],
+    liftBaseTap: [0.06, 0.12, 0.21, 0.4, 0, 1.3, 2.7, 6.1, 23, 98, 480, 3000],
+    liftGlobalMultAdd: { legday: 0.015, grocery: 0.02, physics_tutor: 0.025, singularity_grip: 0.03 },
+    equipGlobalScale: 0.3,
+    tierRewardMult: 0.5,
+    prProgressMult: 20,
+    wheyMultExp: 0.7,
+    wheyUnlockLog: 6.5,
+    wheyDivisor: 2.8,
+    wPowerEffect: 1.15,
+    wTapEffect: 1.20,
+    wGpsEffect: 1.20,
+    wWheyEffect: 1.10,
+    wPowerGrowth: 3.0,
+    wTapGrowth: 3.0,
+    wGpsGrowth: 3.0,
+    speedGateFloor: 0.5,
+    expCapAdd: 0.25,
+    startGains: 200,
+  };
+
   // Permanent Gym Equipment (sequential purchase, persists across Whey Rebirths!)
   const EQUIPMENT = [
-    { id: 'bench',         name: 'Flat Bench Press',   icon: '🛋️', cost: 120,     globalAdd: 0.15, speedAdd: 0.08, desc: 'Permanent foundation for chest gains.' },
-    { id: 'dumbbells',     name: 'Pro Dumbbell Rack',  icon: '🏋️', cost: 1500,    globalAdd: 0.25, tapAdd: 0.12,   desc: 'Matching hex weights, zero clanking.' },
-    { id: 'squat_rack',    name: 'Heavy Squat Rack',   icon: '🏗️', cost: 18000,   globalAdd: 0.35, critAdd: 0.02,  desc: 'Strictly used for curling.' },
-    { id: 'deadlift_plat', name: 'Deadlift Platform',  icon: '🧱', cost: 220000,  globalAdd: 0.45, prAdd: 0.15,    desc: 'Shock-absorbing floor protection.' },
-    { id: 'lat_pull',      name: 'Lat Pulldown Tower', icon: '📐', cost: 3.5e6,   globalAdd: 0.60, speedAdd: 0.12, desc: 'Wide back, tiny calves.' },
-    { id: 'cable_cross',   name: 'Cable Crossover',    icon: '🔗', cost: 60e6,    globalAdd: 0.80, gpsAdd: 0.15,   desc: 'Peak bro lighting right in the middle.' },
-    { id: 'smith',         name: 'Smith Machine',      icon: '⚙️', cost: 1.2e9,   globalAdd: 1.00, critAdd: 0.03,  desc: 'Guided vertical power rail.' },
-    { id: 'olympic_stage', name: 'Olympic Lift Stage', icon: '🏆', cost: 30e9,    globalAdd: 1.50, prAdd: 0.25,    desc: 'Gold-trimmed competition deck.' },
+    { id: 'bench',         name: 'Flat Bench Press',   icon: '🛋️', cost: 120,     globalAdd: 0.15 * BALANCE.equipGlobalScale, speedAdd: 0.08, desc: 'Permanent foundation for chest gains.' },
+    { id: 'dumbbells',     name: 'Pro Dumbbell Rack',  icon: '🏋️', cost: 1500,    globalAdd: 0.25 * BALANCE.equipGlobalScale, tapAdd: 0.12,   desc: 'Matching hex weights, zero clanking.' },
+    { id: 'squat_rack',    name: 'Heavy Squat Rack',   icon: '🏗️', cost: 18000,   globalAdd: 0.35 * BALANCE.equipGlobalScale, critAdd: 0.02,  desc: 'Strictly used for curling.' },
+    { id: 'deadlift_plat', name: 'Deadlift Platform',  icon: '🧱', cost: 220000,  globalAdd: 0.45 * BALANCE.equipGlobalScale, prAdd: 0.15,    desc: 'Shock-absorbing floor protection.' },
+    { id: 'lat_pull',      name: 'Lat Pulldown Tower', icon: '📐', cost: 3.5e6,   globalAdd: 0.60 * BALANCE.equipGlobalScale, speedAdd: 0.12, desc: 'Wide back, tiny calves.' },
+    { id: 'cable_cross',   name: 'Cable Crossover',    icon: '🔗', cost: 60e6,    globalAdd: 0.80 * BALANCE.equipGlobalScale, gpsAdd: 0.15,   desc: 'Peak bro lighting right in the middle.' },
+    { id: 'smith',         name: 'Smith Machine',      icon: '⚙️', cost: 1.2e9,   globalAdd: 1.00 * BALANCE.equipGlobalScale, critAdd: 0.03,  desc: 'Guided vertical power rail.' },
+    { id: 'olympic_stage', name: 'Olympic Lift Stage', icon: '🏆', cost: 30e9,    globalAdd: 1.50 * BALANCE.equipGlobalScale, prAdd: 0.25,    desc: 'Gold-trimmed competition deck.' },
   ];
 
   const EQUIP_TIER_NAMES = ['', 'STARTER', 'PRO', 'GOLD ELITE'];
@@ -3300,7 +3325,9 @@
     //   diff <= -0.35 -> TOO HEAVY! speedEffectiveness = 0% (speed mult gives ZERO benefit!)
     //   -0.35 .. +0.90 -> smooth ramp from 0% -> 100% as strength handles the weight
     //   diff >= +0.90 -> weight is manageable, speed multiplier works at 100% effectiveness!
-    const eff = smooth((diff - (-0.35)) / (0.90 - (-0.35)));
+    // Speed multiplier gating with v10 floor: 0.5 + 0.5 * smoothstep(...)
+    const effRaw = smooth((diff - (-0.35)) / (0.90 - (-0.35)));
+    const eff = BALANCE.speedGateFloor + (1 - BALANCE.speedGateFloor) * effRaw;
     const rawMult = getLiftSpeedMult();
     const effMult = 1 + (rawMult - 1) * eff;
 
@@ -3429,33 +3456,33 @@
   }
 
   const LIFT_UPGRADES = [
-    { id: 'sweatband', name: 'Red Sweatband', icon: '🧣', baseCost: 18, growth: 1.20, baseTap: 1, desc: 'Blocks 4% of sweat. Raises confidence by 200%.' },
-    { id: 'preworkout', name: 'Dry-Scoop Pre-Workout', icon: '🧪', baseCost: 110, growth: 1.21, baseTap: 4, critAdd: 0.008, desc: 'Henry can now hear the color purple.' },
-    { id: 'scream', name: 'Unnecessary Grunting', icon: '📢', baseCost: 580, growth: 1.22, baseTap: 18, desc: 'Echoes across three zip codes.' },
-    { id: 'chalk', name: 'Industrial Chalk Cloud', icon: '☁️', baseCost: 3200, growth: 1.23, baseTap: 85, beastBonus: 0.08, desc: 'Gym banned Henry. Henry lifted the ban.' },
-    { id: 'legday', name: 'Tiny Leg Day Attempt', icon: '🦵', baseCost: 16000, growth: 1.26, globalMultAdd: 0.03, legBoost: 1, desc: 'Visibly improves toothpick calves.' },
-    { id: 'mirror', name: 'Bathroom Mirror Flex', icon: '🪞', baseCost: 92000, growth: 1.23, baseTap: 1600, critMultAdd: 0.12, desc: 'Adds dramatic down-lighting everywhere.' },
-    { id: 'belt', name: 'Tactical Lifting Belt', icon: '🥋', baseCost: 580000, growth: 1.24, baseTap: 10500, desc: 'Prevents Henry from folding like a lawn chair.' },
-    { id: 'grocery', name: 'One-Trip Grocery Grip', icon: '🛍️', baseCost: 4.0e6, growth: 1.26, baseTap: 72000, globalMultAdd: 0.04, desc: 'Forged in the fire of 19 plastic bags at once.' },
-    { id: 'gravity_gloves', name: 'Anti-Gravity Straps', icon: '🧤', baseCost: 4.5e7, growth: 1.26, baseTap: 580000, desc: 'Politely asks gravity to look away.' },
-    { id: 'physics_tutor', name: 'Bribe Isaac Newton', icon: '🍎', baseCost: 5.8e8, growth: 1.28, baseTap: 5.5e6, globalMultAdd: 0.05, desc: 'F = ma, except when Henry says so.' },
-    { id: 'time_curl', name: 'Time-Dilated Bicep Curl', icon: '⏳', baseCost: 8.5e9, growth: 1.29, baseTap: 6.2e7, desc: 'Curls yesterday and tomorrow simultaneously.' },
-    { id: 'singularity_grip', name: 'Event Horizon Grip', icon: '🕳️', baseCost: 1.6e11, growth: 1.30, baseTap: 8.5e8, globalMultAdd: 0.06, desc: 'Infinite friction. Infinite chalk.' },
+    { id: 'sweatband', name: 'Red Sweatband', icon: '🧣', baseCost: 18, growth: 1.20, baseTap: BALANCE.liftBaseTap[0], desc: 'Blocks 4% of sweat. Raises confidence by 200%.' },
+    { id: 'preworkout', name: 'Dry-Scoop Pre-Workout', icon: '🧪', baseCost: 110, growth: 1.21, baseTap: BALANCE.liftBaseTap[1], critAdd: 0.008, desc: 'Henry can now hear the color purple.' },
+    { id: 'scream', name: 'Unnecessary Grunting', icon: '📢', baseCost: 580, growth: 1.22, baseTap: BALANCE.liftBaseTap[2], desc: 'Echoes across three zip codes.' },
+    { id: 'chalk', name: 'Industrial Chalk Cloud', icon: '☁️', baseCost: 3200, growth: 1.23, baseTap: BALANCE.liftBaseTap[3], beastBonus: 0.08, desc: 'Gym banned Henry. Henry lifted the ban.' },
+    { id: 'legday', name: 'Tiny Leg Day Attempt', icon: '🦵', baseCost: 16000, growth: 1.26, globalMultAdd: BALANCE.liftGlobalMultAdd.legday, legBoost: 1, desc: 'Visibly improves toothpick calves.' },
+    { id: 'mirror', name: 'Bathroom Mirror Flex', icon: '🪞', baseCost: 92000, growth: 1.23, baseTap: BALANCE.liftBaseTap[5], critMultAdd: 0.12, desc: 'Adds dramatic down-lighting everywhere.' },
+    { id: 'belt', name: 'Tactical Lifting Belt', icon: '🥋', baseCost: 580000, growth: 1.24, baseTap: BALANCE.liftBaseTap[6], desc: 'Prevents Henry from folding like a lawn chair.' },
+    { id: 'grocery', name: 'One-Trip Grocery Grip', icon: '🛍️', baseCost: 4.0e6, growth: 1.26, baseTap: BALANCE.liftBaseTap[7], globalMultAdd: BALANCE.liftGlobalMultAdd.grocery, desc: 'Forged in the fire of 19 plastic bags at once.' },
+    { id: 'gravity_gloves', name: 'Anti-Gravity Straps', icon: '🧤', baseCost: 4.5e7, growth: 1.26, baseTap: BALANCE.liftBaseTap[8], desc: 'Politely asks gravity to look away.' },
+    { id: 'physics_tutor', name: 'Bribe Isaac Newton', icon: '🍎', baseCost: 5.8e8, growth: 1.28, baseTap: BALANCE.liftBaseTap[9], globalMultAdd: BALANCE.liftGlobalMultAdd.physics_tutor, desc: 'F = ma, except when Henry says so.' },
+    { id: 'time_curl', name: 'Time-Dilated Bicep Curl', icon: '⏳', baseCost: 8.5e9, growth: 1.29, baseTap: BALANCE.liftBaseTap[10], desc: 'Curls yesterday and tomorrow simultaneously.' },
+    { id: 'singularity_grip', name: 'Event Horizon Grip', icon: '🕳️', baseCost: 1.6e11, growth: 1.30, baseTap: BALANCE.liftBaseTap[11], globalMultAdd: BALANCE.liftGlobalMultAdd.singularity_grip, desc: 'Infinite friction. Infinite chalk.' },
   ];
 
   const BRO_UPGRADES = [
-    { id: 'mom', name: "Kelly Nagging", icon: '📣', baseCost: 45, growth: 1.20, baseGps: 0.9, desc: '"Are you STILL lifting in the basement?!"' },
-    { id: 'blender', name: 'Loud Protein Blender', icon: '🥤', baseCost: 290, growth: 1.21, baseGps: 5.5, desc: 'Runs at 4 AM. Neighbors weep.' },
-    { id: 'spotter', name: 'Gym Bro Spotter', icon: '🧢', baseCost: 1650, growth: 1.21, baseGps: 28, desc: '"It\'s all you bro!" (It is not.)' },
-    { id: 'hamster', name: 'Buff Hamster Wheel', icon: '🐹', baseCost: 5600, growth: 1.20, baseGps: 210, desc: 'Tiny headband included.' },
-    { id: 'tripod', name: 'Influencer Tripod', icon: '📱', baseCost: 36000, growth: 1.20, baseGps: 1250, desc: 'Gains multiply if someone watches.' },
-    { id: 'clone', name: 'Slightly Smaller Henry', icon: '👬', baseCost: 260000, growth: 1.21, baseGps: 8400, desc: 'Formed from discarded sweatband DNA.' },
-    { id: 'franchise', name: "Henry's 24/7 Basement", icon: '🏪', baseCost: 2.1e6, growth: 1.22, baseGps: 65000, desc: 'Franchising worldwide.' },
-    { id: 'orbital_rack', name: 'Orbital Squat Station', icon: '🛰️', baseCost: 2.0e7, growth: 1.23, baseGps: 560000, desc: 'Zero-G squats still count as PRs.' },
-    { id: 'dyson', name: 'Dyson Cable Machine', icon: '☀️', baseCost: 2.2e8, growth: 1.24, baseGps: 5.5e6, desc: 'Harnessing stars for sick triceps.' },
-    { id: 'blackhole_gym', name: 'Black Hole Deadlift Pit', icon: '🌀', baseCost: 3.0e9, growth: 1.25, baseGps: 6.2e7, desc: 'Wait times are literally infinite.' },
-    { id: 'multiverse_corp', name: 'Multiverse Fitness LLC', icon: '🌐', baseCost: 4.8e10, growth: 1.26, baseGps: 8.2e8, desc: 'Every parallel Henry lifts for you.' },
-    { id: 'reality_bar', name: 'Reality-Editing Barbell', icon: '📐', baseCost: 9.0e11, growth: 1.28, baseGps: 1.2e10, desc: 'Directly types extra zeros into existence.' },
+    { id: 'mom', name: "Kelly Nagging", icon: '📣', baseCost: 45, growth: 1.20, baseGps: BALANCE.broBaseGps[0], desc: '"Are you STILL lifting in the basement?!"' },
+    { id: 'blender', name: 'Loud Protein Blender', icon: '🥤', baseCost: 290, growth: 1.21, baseGps: BALANCE.broBaseGps[1], desc: 'Runs at 4 AM. Neighbors weep.' },
+    { id: 'spotter', name: 'Gym Bro Spotter', icon: '🧢', baseCost: 1650, growth: 1.21, baseGps: BALANCE.broBaseGps[2], desc: '"It\'s all you bro!" (It is not.)' },
+    { id: 'hamster', name: 'Buff Hamster Wheel', icon: '🐹', baseCost: 5600, growth: 1.20, baseGps: BALANCE.broBaseGps[3], desc: 'Tiny headband included.' },
+    { id: 'tripod', name: 'Influencer Tripod', icon: '📱', baseCost: 36000, growth: 1.20, baseGps: BALANCE.broBaseGps[4], desc: 'Gains multiply if someone watches.' },
+    { id: 'clone', name: 'Slightly Smaller Henry', icon: '👬', baseCost: 260000, growth: 1.21, baseGps: BALANCE.broBaseGps[5], desc: 'Formed from discarded sweatband DNA.' },
+    { id: 'franchise', name: "Henry's 24/7 Basement", icon: '🏪', baseCost: 2.1e6, growth: 1.22, baseGps: BALANCE.broBaseGps[6], desc: 'Franchising worldwide.' },
+    { id: 'orbital_rack', name: 'Orbital Squat Station', icon: '🛰️', baseCost: 2.0e7, growth: 1.23, baseGps: BALANCE.broBaseGps[7], desc: 'Zero-G squats still count as PRs.' },
+    { id: 'dyson', name: 'Dyson Cable Machine', icon: '☀️', baseCost: 2.2e8, growth: 1.24, baseGps: BALANCE.broBaseGps[8], desc: 'Harnessing stars for sick triceps.' },
+    { id: 'blackhole_gym', name: 'Black Hole Deadlift Pit', icon: '🌀', baseCost: 3.0e9, growth: 1.25, baseGps: BALANCE.broBaseGps[9], desc: 'Wait times are literally infinite.' },
+    { id: 'multiverse_corp', name: 'Multiverse Fitness LLC', icon: '🌐', baseCost: 4.8e10, growth: 1.26, baseGps: BALANCE.broBaseGps[10], desc: 'Every parallel Henry lifts for you.' },
+    { id: 'reality_bar', name: 'Reality-Editing Barbell', icon: '📐', baseCost: 9.0e11, growth: 1.28, baseGps: BALANCE.broBaseGps[11], desc: 'Directly types extra zeros into existence.' },
   ];
 
   const BEAST_UPGRADES = [
@@ -3466,9 +3493,9 @@
   ];
 
   const WHEY_PERKS = [
-    { id: 'w_power', name: 'Pure Whey Density', icon: '💪', baseCost: 1, growth: 2.2, max: 0, desc: 'Massively boosts all gains.' },
-    { id: 'w_tap', name: 'Thunderclap Reps', icon: '⚡', baseCost: 2, growth: 2.4, max: 0, desc: 'Every rep hits way harder.' },
-    { id: 'w_gps', name: 'Turbo Gym Bros', icon: '🤝', baseCost: 2, growth: 2.4, max: 0, desc: 'Your gym crew lifts faster.' },
+    { id: 'w_power', name: 'Pure Whey Density', icon: '💪', baseCost: 1, growth: BALANCE.wPowerGrowth, max: 0, desc: 'Massively boosts all gains.' },
+    { id: 'w_tap', name: 'Thunderclap Reps', icon: '⚡', baseCost: 2, growth: BALANCE.wTapGrowth, max: 0, desc: 'Every rep hits way harder.' },
+    { id: 'w_gps', name: 'Turbo Gym Bros', icon: '🤝', baseCost: 2, growth: BALANCE.wGpsGrowth, max: 0, desc: 'Your gym crew lifts faster.' },
     { id: 'w_whey', name: 'Concentrated Scoop', icon: '🥄', baseCost: 5, growth: 3.2, max: 0, desc: 'Extra Whey Crystals every Rebirth.' },
     { id: 'w_pump', name: 'Permapump Genetics', icon: '🔥', baseCost: 4, growth: 3.0, max: 10, desc: 'Beast Mode goes even crazier.' },
     { id: 'w_golden', name: 'Magnetic Shakes', icon: '✨', baseCost: 6, growth: 3.2, max: 8, desc: 'Better & more frequent bonus drops.' },
@@ -3651,25 +3678,22 @@
   }
 
   function getGlobalExponent() {
-    let exp = 1.0;
-    exp += state.bigBangs * 0.012;
-    exp += (state.cosmicOwned.c_exp || 0) * 0.005;
-    const eq = getEquippedOutfit();
-    if (eq.expAdd) exp += eq.expAdd;
-    if (state.creatine.isPos()) {
-      exp += Math.min(0.12, Math.log10(state.creatine.log10() + 10) * 0.015);
-      // Gentle infinite climb without runaway Infinity spikes
-      exp += Math.max(0, state.creatine.log10()) * 0.002;
-    }
-    return exp;
+    const c = state.creatine.isPos() ? Math.max(0, state.creatine.log10()) : 0;
+    const x = state.bigBangs * 0.012
+      + (state.cosmicOwned.c_exp || 0) * 0.005
+      + (getEquippedOutfit().expAdd || 0)
+      + Math.log10(c + 10) * 0.015
+      + c * 0.002;
+    return 1 + BALANCE.expCapAdd * x / (x + BALANCE.expCapAdd);
   }
 
   function getWheyMult() {
-    if (!state.whey.isPos()) return Big.ONE;
+    // Uses total Whey earned since last Ascension (state.runWhey) so buying perks NEVER drops multiplier!
+    const totalWhey = state.runWhey && state.runWhey.isPos() ? state.runWhey : Big.ZERO;
+    if (!totalWhey.isPos()) return Big.ONE;
     const perCrystalBase = 0.65;
     const perkPow = state.cosmicOwned.c_whey_pow || 0;
-    // whey bonus = (1 + whey * 0.65) * 1.8^perkPow
-    const baseBonus = state.whey.mul(perCrystalBase).add(Big.ONE);
+    const baseBonus = totalWhey.mul(perCrystalBase).add(Big.ONE).pow(BALANCE.wheyMultExp);
     if (perkPow > 0) return baseBonus.mul(Big.fromLog10(perkPow * Math.log10(1.8)));
     return baseBonus;
   }
@@ -3680,7 +3704,7 @@
     mult = mult.mul(getWheyMult());
     // Whey universal power perk
     const wp = state.wheyOwned.w_power || 0;
-    if (wp > 0) mult = mult.mul(Big.fromLog10(wp * Math.log10(1.45)));
+    if (wp > 0) mult = mult.mul(Big.fromLog10(wp * Math.log10(BALANCE.wPowerEffect)));
     // Lift upgrades with gentle additive global % bonus (prevents exponential runaway!)
     let addGlobalPct = 0;
     for (const u of LIFT_UPGRADES) {
@@ -3837,7 +3861,7 @@
     const eqTap = getEquipBonuses().tapAdd;
     if (eqTap > 0) base = base.mul(1 + eqTap);
     const wt = state.wheyOwned.w_tap || 0;
-    if (wt > 0) base = base.mul(Big.fromLog10(wt * Math.log10(1.55)));
+    if (wt > 0) base = base.mul(Big.fromLog10(wt * Math.log10(BALANCE.wTapEffect)));
     // Heavier selected barbell weights yield MORE gains per rep!
     const bbIdx = getActiveBarbellIdx(Math.max(0, state.allTimeGains.log10()));
     base = base.mul(getBarbellGainsMult(bbIdx));
@@ -3864,7 +3888,7 @@
     const eqGps = getEquipBonuses().gpsAdd;
     if (eqGps > 0) base = base.mul(1 + eqGps);
     const wg = state.wheyOwned.w_gps || 0;
-    if (wg > 0) base = base.mul(Big.fromLog10(wg * Math.log10(1.55)));
+    if (wg > 0) base = base.mul(Big.fromLog10(wg * Math.log10(BALANCE.wGpsEffect)));
     let total = base.mul(getGlobalMult());
     if (includePump && beastTimer > 0) total = total.mul(getPumpMult());
     const exp = getGlobalExponent();
@@ -3873,19 +3897,20 @@
   }
 
   // Prestige Formulas (smooth, never-capping infinite scaling!)
-  const WHEY_UNLOCK_LOG = 6.5; // ~3.16M runGains for first Whey
+  const WHEY_UNLOCK_LOG = BALANCE.wheyUnlockLog; // ~3.16M runGains for first Whey
   function getPendingWhey() {
     const l = state.runGains.log10();
     if (l < WHEY_UNLOCK_LOG) return Big.ZERO;
     const eq = getEquippedOutfit();
-    const perkMultLog = (state.wheyOwned.w_whey || 0) * Math.log10(1.25) + Math.log10(eq.wheyMult || 1);
-    const val = Big.fromLog10((l - WHEY_UNLOCK_LOG) / 2.2 + perkMultLog).floor();
+    const perkMultLog = (state.wheyOwned.w_whey || 0) * Math.log10(BALANCE.wWheyEffect) + Math.log10(eq.wheyMult || 1);
+    const val = Big.fromLog10((l - WHEY_UNLOCK_LOG) / BALANCE.wheyDivisor + perkMultLog).floor();
     return val;
   }
 
   const CREATINE_UNLOCK_LOG = 4.5; // ~31.6K total Whey for first Cosmic Creatine
   function getPendingCreatine() {
-    const totalWhey = state.whey.add(getPendingWhey());
+    const baseWhey = state.runWhey && state.runWhey.isPos() ? state.runWhey : state.whey;
+    const totalWhey = baseWhey.add(getPendingWhey());
     const l = totalWhey.log10();
     if (l < CREATINE_UNLOCK_LOG) return Big.ZERO;
     const perkMultLog = (state.cosmicOwned.c_creatine_gain || 0) * Math.log10(1.4);
@@ -3902,8 +3927,8 @@
   }
 
   function getPrReward(level) {
-    // Instant gains reward proportional to current power OR boss target
-    const fromBoss = getPrTarget(level).mul(2.5);
+    // Instant gains reward proportional to current power OR boss target (Empire State keeps ×2.5 in finishPR)
+    const fromBoss = getPrTarget(level).mul(BALANCE.tierRewardMult);
     const fromPower = getTapPower(false).mul(18).add(getGps(false).mul(6));
     return Big.max(fromBoss, fromPower);
   }
@@ -3962,7 +3987,7 @@
       runGains: Big.from(obj.runGains || 0),
       allTimeGains: Big.from(obj.allTimeGains || 0),
       whey: Big.from(obj.whey || 0),
-      runWhey: Big.from(obj.runWhey || 0),
+      runWhey: Big.max(Big.from(obj.runWhey || 0), Big.from(obj.whey || 0)),
       creatine: Big.from(obj.creatine || 0),
       liftOwned: obj.liftOwned || {},
       broOwned: obj.broOwned || {},
@@ -4020,7 +4045,7 @@
     state.allTimeGains = state.allTimeGains.add(a);
     if (prActive) {
       const eq = getEquippedOutfit();
-      const prEqMult = (eq.prPowerMult || 1) * (1 + getEquipBonuses().prAdd);
+      const prEqMult = (eq.prPowerMult || 1) * (1 + getEquipBonuses().prAdd) * BALANCE.prProgressMult;
       prProgress = prProgress.add(prEqMult !== 1 ? a.mul(prEqMult) : a);
     }
   }
@@ -6177,6 +6202,7 @@
     pendingReps = [];
     activeBuffs = [];
     applyStarterBonus();
+    state.gains = Big.max(Big.from(BALANCE.startGains), state.gains);
     sfx.prestige();
     spawnParticles(cw * 0.5, ch * 0.45, 50, 'confetti');
     showToast(`🥛 REBIRTH! +${fmt(pending)} Whey Crystals! (Outfits & Equipment kept!)`);
@@ -6190,7 +6216,7 @@
     if (!pending.isPos()) return;
     state.creatine = state.creatine.add(pending);
     state.ascensions += 1;
-    state.gains = Big.ZERO;
+    state.gains = Big.from(BALANCE.startGains);
     state.runGains = Big.ZERO;
     state.whey = Big.ZERO;
     state.runWhey = Big.ZERO;
@@ -6219,7 +6245,7 @@
     const req = getBigBangReq();
     if (state.creatine.lt(req)) return;
     state.bigBangs += 1;
-    state.gains = Big.ZERO;
+    state.gains = Big.from(BALANCE.startGains);
     state.runGains = Big.ZERO;
     state.whey = Big.ZERO;
     state.runWhey = Big.ZERO;
