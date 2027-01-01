@@ -2738,14 +2738,24 @@
     return { speed, norm, eff, rawMult, effMult, feel, feelColor, itemName, diff };
   }
 
-  // Heavy Tier Progression Ladder: TV -> Fridge -> Couch -> Sedan -> Bus -> EMPIRE STATE BUILDING -> Infinite!
+  // Heavy Tier Progression Ladder: 16 handcrafted levels (scaled relative to normal-height Henry!) -> Infinite!
   const TIER_LADDER = [
-    { name: 'Vintage CRT TV', sprite: 'tv', targetLog: 3.2, unlockVenue: '24/7 Strip Mall Gym', desc: 'Rattles with static & guilt.' },
-    { name: 'Double-Door Fridge', sprite: 'fridge', targetLog: 5.0, unlockVenue: 'Muscle Beach', desc: 'Full of leftovers & protein.' },
-    { name: 'Living Room Couch', sprite: 'couch', targetLog: 6.85, unlockVenue: 'Skyscraper Rooftop', desc: 'Loose change flying everywhere!' },
-    { name: 'Beat-Up Red Sedan', sprite: 'car', targetLog: 8.8, unlockVenue: 'Low Earth Orbit', desc: 'Check engine light is permanently on.' },
-    { name: 'Yellow School Bus', sprite: 'bus', targetLog: 11.0, unlockVenue: 'Lunar Bench Press', desc: 'Everyone inside is cheering.' },
-    { name: 'Empire State Building', sprite: 'empire', targetLog: 13.5, unlockVenue: 'Galactic Squat Rack', desc: 'THE ICONIC FINALE LIFT!!', isEmpire: true },
+    { name: 'Vintage CRT TV',        sprite: 'tv',       targetLog: 3.2,  unlockVenue: '24/7 Strip Mall Gym',  desc: 'Rattles with static & guilt.',      size: 195 },
+    { name: 'Double-Door Fridge',    sprite: 'fridge',   targetLog: 5.0,  unlockVenue: 'Muscle Beach',         desc: 'Full of leftovers & protein.',      size: 270 },
+    { name: 'Living Room Couch',     sprite: 'couch',    targetLog: 6.85, unlockVenue: 'Skyscraper Rooftop',   desc: 'Loose change flying everywhere!',   size: 325 },
+    { name: 'Beat-Up Red Sedan',     sprite: 'car',      targetLog: 8.8,  unlockVenue: 'Low Earth Orbit',      desc: 'Check engine light is always on.',  size: 480 },
+    { name: 'Yellow School Bus',     sprite: 'bus',      targetLog: 11.0, unlockVenue: 'Lunar Bench Press',    desc: 'Everyone inside is cheering.',      size: 740 },
+    { name: 'Empire State Building', sprite: 'empire',   targetLog: 13.5, unlockVenue: 'Galactic Squat Rack',  desc: 'Literally New York City.',          size: 1380, isEmpire: true },
+    { name: 'Statue of Liberty',     sprite: 'liberty',  targetLog: 16.2, unlockVenue: 'Harbor Deadlift',      desc: 'Torch still glowing overhead!',     size: 1460 },
+    { name: 'Container Ship',        sprite: 'ship',     targetLog: 19.2, unlockVenue: 'Pacific Press',        desc: 'All 20,000 boxes intact.',          size: 1580 },
+    { name: 'Great Pyramid of Giza', sprite: 'pyramid',  targetLog: 22.5, unlockVenue: 'Dune Curl Station',    desc: '4,500 years of leg-skipping.',      size: 1680 },
+    { name: 'Golden Gate Bridge',    sprite: 'bridge',   targetLog: 26.2, unlockVenue: 'Bay Area Bench',       desc: 'Rush hour traffic included.',       size: 1780 },
+    { name: 'Mount Everest',         sprite: 'mountain', targetLog: 30.2, unlockVenue: 'Stratosphere Squat',   desc: 'Flag still flapping at the top!',   size: 1900 },
+    { name: 'City-Sized Asteroid',   sprite: 'asteroid', targetLog: 34.8, unlockVenue: 'Asteroid Belt Gym',    desc: 'Dinosaurs hate this one trick.',    size: 2000 },
+    { name: 'The Actual Moon',       sprite: 'moon',     targetLog: 40.0, unlockVenue: 'High Tide Rack',       desc: 'Ocean tides are confused.',         size: 2150 },
+    { name: 'Panicked Planet Earth', sprite: 'earth',    targetLog: 46.0, unlockVenue: 'Solar Orbit Gym',      desc: 'Wait... where is Henry standing?!', size: 2300 },
+    { name: 'The Entire Sun',        sprite: 'sun',      targetLog: 53.0, unlockVenue: 'Supernova Press',      desc: 'SPF 1,000,000 recommended.',        size: 2450 },
+    { name: 'Milky Way Galaxy',      sprite: 'galaxy',   targetLog: 61.0, unlockVenue: 'Beyond Reality',       desc: '200 billion stars per rep!',        size: 2600, isEmpire: true },
   ];
 
   function getTierBoss(level) {
@@ -2757,17 +2767,20 @@
       `Empire State Mk.${extra + 1}`,
       `Gold-Plated Fridge #${extra}`,
       `Orbital School Bus #${extra}`,
-      `Cosmic CRT TV Mk.${extra}`,
-      `Hyper-Couch #${extra}`,
+      `Hyper-Galaxy #${extra}`,
+      `Cosmic Bridge #${extra}`,
     ];
-    const sprites = ['empire', 'fridge', 'bus', 'tv', 'couch'];
+    const sprites = ['empire', 'fridge', 'bus', 'galaxy', 'bridge'];
+    const sizes = [1380, 270, 740, 2600, 1780];
+    const idx = extra % names.length;
     return {
-      name: names[extra % names.length],
-      sprite: sprites[extra % sprites.length],
-      targetLog: 12.4 + extra * 2.6,
+      name: names[idx],
+      sprite: sprites[idx],
+      size: sizes[idx],
+      targetLog: 61.0 + extra * 6.5,
       unlockVenue: 'Beyond Reality',
       desc: `Infinite Tier Challenge #${level + 1}!`,
-      isEmpire: extra % names.length === 0,
+      isEmpire: idx === 0 || idx === 3,
       tierNum: level + 1,
     };
   }
@@ -3745,6 +3758,107 @@
     ctx.restore();
   }
 
+  // Crisp cel-shaded comic art for extra Tier Bosses (Statue of Liberty, Golden Gate Bridge, Asteroid)
+  function drawExtraTierBoss(kind, sz, t) {
+    ctx.save();
+    const s = sz / 240;
+    ctx.scale(s, s);
+    ctx.strokeStyle = '#1e1815';
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    if (kind === 'liberty') {
+      // Stone pedestal
+      ctx.fillStyle = '#9ca3af';
+      ctx.fillRect(-52, 58, 104, 58); ctx.strokeRect(-52, 58, 104, 58);
+      ctx.fillStyle = '#6b7280';
+      ctx.fillRect(-58, 102, 116, 16); ctx.strokeRect(-58, 102, 116, 16);
+      // Oxidized seafoam-green robe body
+      ctx.fillStyle = '#5eead4';
+      ctx.beginPath();
+      ctx.moveTo(-34, 58); ctx.lineTo(-24, -44); ctx.lineTo(24, -44); ctx.lineTo(36, 58); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Drape lines
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-12, -40); ctx.lineTo(-18, 56); ctx.moveTo(8, -40); ctx.lineTo(14, 56); ctx.stroke();
+      ctx.lineWidth = 4;
+      // Head & iconic 7-spike crown
+      ctx.fillStyle = '#2dd4bf';
+      ctx.beginPath(); ctx.arc(0, -60, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      for (let i = -3; i <= 3; i++) {
+        const a = -Math.PI / 2 + i * 0.34;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 14, -60 + Math.sin(a) * 14);
+        ctx.lineTo(Math.cos(a) * 32, -60 + Math.sin(a) * 32);
+        ctx.stroke();
+      }
+      // Raised right arm holding glowing golden torch!
+      ctx.fillStyle = '#5eead4';
+      ctx.beginPath(); ctx.moveTo(20, -34); ctx.lineTo(44, -92); ctx.lineTo(54, -86); ctx.lineTo(30, -24); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(42, -98, 14, 14); ctx.strokeRect(42, -98, 14, 14);
+      const flick = Math.sin(t * 14) * 3;
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.moveTo(42, -98); ctx.quadraticCurveTo(49 + flick, -124, 56, -98); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Tablet in left hand
+      ctx.fillStyle = '#99f6e4';
+      ctx.save(); ctx.translate(-26, -12); ctx.rotate(-0.2);
+      ctx.fillRect(-10, -14, 20, 28); ctx.strokeRect(-10, -14, 20, 28);
+      ctx.restore();
+    } else if (kind === 'bridge') {
+      // Sweeping vermilion-orange suspension cables
+      ctx.strokeStyle = '#1e1815'; ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(-116, 48); ctx.quadraticCurveTo(-86, -18, -56, -78);
+      ctx.quadraticCurveTo(0, 26, 56, -78);
+      ctx.quadraticCurveTo(86, -18, 116, 48);
+      ctx.stroke();
+      ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 4;
+      ctx.stroke();
+      // Vertical suspender cables
+      ctx.lineWidth = 2; ctx.strokeStyle = '#c2410c';
+      for (let x = -42; x <= 42; x += 14) {
+        ctx.beginPath(); ctx.moveTo(x, -10 + Math.abs(x) * -0.45); ctx.lineTo(x, 46); ctx.stroke();
+      }
+      ctx.strokeStyle = '#1e1815'; ctx.lineWidth = 4;
+      // Twin Art Deco orange towers
+      [-56, 56].forEach(tx => {
+        ctx.fillStyle = '#ea580c';
+        ctx.fillRect(tx - 12, -88, 24, 178); ctx.strokeRect(tx - 12, -88, 24, 178);
+        ctx.fillStyle = '#fb923c';
+        ctx.fillRect(tx - 14, -58, 28, 10); ctx.strokeRect(tx - 14, -58, 28, 10);
+        ctx.fillRect(tx - 14, -22, 28, 10); ctx.strokeRect(tx - 14, -22, 28, 10);
+        ctx.fillRect(tx - 14, 14, 28, 10); ctx.strokeRect(tx - 14, 14, 28, 10);
+      });
+      // Road deck with tiny cartoon cars!
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(-118, 44, 236, 16); ctx.strokeRect(-118, 44, 236, 16);
+      [[-88,'#facc15'], [-32,'#e8453c'], [18,'#38bdf8'], [82,'#4ade80']].forEach(([cx, col]) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(cx, 36, 16, 8); ctx.strokeRect(cx, 36, 16, 8);
+      });
+    } else {
+      // City-sized jagged cratered Asteroid with glowing re-entry embers!
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.55)';
+      ctx.beginPath(); ctx.ellipse(0, 6, 108, 76, -0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.moveTo(-92, 10); ctx.lineTo(-74, -56); ctx.lineTo(-14, -82); ctx.lineTo(54, -68);
+      ctx.lineTo(94, -18); ctx.lineTo(80, 56); ctx.lineTo(18, 84); ctx.lineTo(-56, 66); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#475569';
+      [[-32,-20,18], [26,-32,14], [12,26,22], [-44,34,11], [54,18,12]].forEach(([cx,cy,cr]) => {
+        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      // Glowing molten cracks
+      ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-24, -12); ctx.lineTo(4, 14); ctx.lineTo(38, 12); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawWeightObject(kind, x, y, size, t) {
     ctx.save();
     ctx.translate(x, y);
@@ -4297,20 +4411,25 @@
     };
     const rig = OUTFIT_RIG[eq.id] || OUTFIT_RIG.hoodie;
 
-    // Key geometry derived from pixel-measured sleeveless modular sprites!
-    // Subtle height growth tied directly to Base Strength (up to +22% taller as he powers up!)
-    const heightGrow = 1 + Math.min(0.22, Math.pow(strLvl / 120, 0.68) * 0.22);
-    const bodyH = 228 * scale * heightGrow;
-    const bodyW = 228 * scale * swoleWidth * (1 + (heightGrow - 1) * 0.45);
-    const baseTop = floorY - bodyH * rig.foot;
-    const bodyTop = baseTop + squatDrop + breath * 0.45 - kin.torsoHeave * 6 * scale;
-    const collarY = bodyTop + bodyH * rig.collar;
-    const shoulderY = bodyTop + bodyH * rig.sy;
-    const hipY = bodyTop + bodyH * 0.56;
-    const headR = (22 + muscleProgress * 3.5) * scale * (1 + (heightGrow - 1) * 0.25);
+    // Key geometry: LEGS ALWAYS STAY CONSTANT NORMAL HUMAN SIZE — only torso, chest & arms grow larger!!
+    const baseBodyH = 228 * scale;
+    const splitRatio = 0.56;
+    const legDrawH = baseBodyH * (1 - splitRatio + 0.04); // fixed normal human legs!
+    const legDrawW = baseBodyH * (1 + kneeBend * 0.11);   // fixed normal human leg width!
+
+    // Upper torso scales taller & wider as Base Strength climbs (classic heroic skip-leg-day silhouette!)
+    const torsoGrow = 1 + Math.min(0.42, Math.pow(strLvl / 110, 0.68) * 0.42);
+    const torsoW = baseBodyH * swoleWidth * (1 + (torsoGrow - 1) * 0.85);
+    const torsoH = baseBodyH * (splitRatio + 0.04) * torsoGrow * (1 - kneeBend * 0.05);
+
+    const hipY = floorY - legDrawH + 6 * scale + squatDrop + breath * 0.35;
+    const bodyTop = hipY - torsoH + 4 * scale - kin.torsoHeave * 6 * scale;
+    const collarY = bodyTop + torsoH * (rig.collar / (splitRatio + 0.04));
+    const shoulderY = bodyTop + torsoH * (rig.sy / (splitRatio + 0.04));
+    const headR = (22 + muscleProgress * 3.5) * scale * (1 + (torsoGrow - 1) * 0.32);
 
     // Natural Olympic press grip & vertical bar travel (ALL THE WAY DOWN -> CHEST -> STRAIGHT OVERHEAD!)
-    const shoulderOffsetX = bodyW * rig.sx;
+    const shoulderOffsetX = torsoW * rig.sx;
     const hangY = hipY + 28 * scale;                       // natural mid-thigh hang (straight-ish arms!)
     const overheadY = collarY - headR * 3.15 - 10 * scale; // heroic overhead lockout!
     const barY = hangY + (overheadY - hangY) * barT + barWhip * 7 * scale;
@@ -4411,15 +4530,12 @@
     drawUpperArm(-1, leftArm);
     drawUpperArm(1, rightArm);
 
-    // LAYER 2: ARTICULATED TWO-PART ANIMATED OUTFIT BODY (animated bending knees + heaving upper torso!)
+    // LAYER 2: ARTICULATED TWO-PART ANIMATED OUTFIT BODY (FIXED NORMAL LEGS + GROWING UPPER TORSO!)
     if (outfitImg && outfitImg.complete && outfitImg.naturalWidth > 0) {
       const sw = outfitImg.naturalWidth;
       const sh = outfitImg.naturalHeight;
-      const splitRatio = 0.56; // waist seam separating torso from legs!
 
-      // LOWER SLICE: Hips -> Legs -> Sneakers (glued solidly to floorY, knees bend outward smoothly!)
-      const legDrawH = Math.max(48 * scale, (floorY + bodyH * 0.09) - hipY);
-      const legDrawW = bodyW * (1 + kneeBend * 0.11);
+      // LOWER SLICE: Constant normal-size legs & sneakers glued solidly to floorY!
       ctx.save();
       ctx.translate(0, floorY + 2);
       ctx.scale(1 + kneeBend * 0.07, 1);
@@ -4430,16 +4546,15 @@
       );
       ctx.restore();
 
-      // UPPER SLICE: Collar -> Shoulders -> Chest -> Waist (heaves, breathes, leans & rocks!)
-      const torsoDrawW = bodyW * (1 + kin.torsoHeave * 0.25 + (breath * 0.008));
-      const torsoDrawH = bodyH * (splitRatio + 0.04) * (1 - kneeBend * 0.05);
+      // UPPER SLICE: Torso/Shoulders/Chest GROW BIGGER with strength (heaves, breathes & rocks!)
+      const drawTorsoW = torsoW * (1 + kin.torsoHeave * 0.25 + (breath * 0.008));
       ctx.save();
       ctx.translate(0, hipY + 4 * scale);
       ctx.rotate(wobble);
       ctx.drawImage(
         outfitImg,
         0, 0, sw, sh * (splitRatio + 0.04),
-        -torsoDrawW * 0.5, -torsoDrawH, torsoDrawW, torsoDrawH + 4 * scale
+        -drawTorsoW * 0.5, -torsoH, drawTorsoW, torsoH + 4 * scale
       );
       ctx.restore();
     } else {
@@ -4512,25 +4627,26 @@
     drawForearm(1, rightArm);
 
     if (prActive) {
-      // TOWERING NANO BANANA TIER BOSS HOISTED OVERHEAD — Empire State makes Henry look tiny!!
+      // REAL-TO-PERSON SCALED TIER BOSSES (from 36" CRT TV up to 1,380px Empire State & 2,600px Galaxy!)
       const boss = getTierBoss(state.prLevel);
-      const tImg = ART.tiers[boss.sprite];
+      const tImg = ART.tiers[boss.sprite] || (boss.sprite === 'mountain' ? ART.weights.everest : null);
       const prRatio = prTarget.isPos() ? Math.min(1, Math.pow(10, prProgress.log10() - prTarget.log10())) : 0;
-      const wobbleRot = Math.sin(t * 17) * (boss.sprite === 'empire' ? 0.032 : 0.06) * (1.25 - prRatio * 0.5);
-      const bossSizes = { tv: 168, fridge: 222, couch: 238, car: 278, bus: 375, empire: 760 };
-      const objSize = (bossSizes[boss.sprite] || 210) * scale;
-      const objY = barY - objSize * (boss.sprite === 'empire' ? 0.49 : 0.42);
+      const isColossal = (boss.size || 200) >= 1000;
+      const wobbleRot = Math.sin(t * 17) * (isColossal ? 0.024 : 0.055) * (1.25 - prRatio * 0.5);
+      const objSize = (boss.size || 240) * scale;
+      const objY = barY - objSize * (boss.sprite === 'empire' || boss.sprite === 'liberty' ? 0.49 : 0.43);
       ctx.save();
       ctx.translate(0, objY);
       ctx.rotate(wobbleRot);
       if (tImg && tImg.complete && tImg.naturalWidth > 0) {
         ctx.drawImage(tImg, -objSize * 0.5, -objSize * 0.5, objSize, objSize);
+      } else if (['liberty', 'bridge', 'asteroid'].includes(boss.sprite)) {
+        drawExtraTierBoss(boss.sprite, objSize, t);
       } else {
-        ctx.fillStyle = '#e8453c';
-        ctx.strokeStyle = '#1e1815';
-        ctx.lineWidth = 4;
-        ctx.fillRect(-45, -36, 90, 72);
-        ctx.strokeRect(-45, -36, 90, 72);
+        // Reuse crisp cel-shaded comic illustrations for cosmic/giant Tier Bosses!
+        const vecScale = objSize / 96;
+        ctx.scale(vecScale, vecScale);
+        drawWeightObject(boss.sprite, 0, 0, 1, t);
       }
       ctx.restore();
     } else {
@@ -6096,19 +6212,20 @@
     barWhipVel += (-barWhip * 110 - barWhipVel * 9.5) * dt;
     barWhip += barWhipVel * dt;
 
-    // Smooth cinematic camera zoom-out: HUGE pull-back for Empire State Building + gentle fit for giant barbell items!
+    // Smooth cinematic camera zoom-out scaled smoothly to every Tier Boss's real-to-human size!
     const normScale = Math.min(cw / 465, ch / 425, 1.19);
-    const heightGrowTick = 1 + Math.min(0.22, Math.pow((state.baseStrLvl || 0) / 120, 0.68) * 0.22);
+    const torsoGrowTick = 1 + Math.min(0.42, Math.pow((state.baseStrLvl || 0) / 110, 0.68) * 0.42);
     const activeBoss = prActive ? getTierBoss(state.prLevel) : null;
-    const bossZoomNeededH = { tv: 460, fridge: 515, couch: 530, car: 575, bus: 685, empire: 1120 };
     const lifeLogNow = Math.max(0, state.allTimeGains.log10());
     const curBB = getCurrentBarbell(lifeLogNow);
     const isGiantBB = !['marshmallow', 'soup', 'toaster', 'plate'].includes(curBB.kind);
     const isWidePlates = curBB.kind === 'plate' && curBB.plates && curBB.plates.length >= 3;
     let targetZoom = 1.0;
     if (activeBoss) {
-      const neededH = (bossZoomNeededH[activeBoss.sprite] || 520) * normScale + (heightGrowTick - 1) * 228 * normScale;
-      targetZoom = Math.max(0.22, Math.min(0.76, (ch * 0.88) / neededH));
+      const bSize = (activeBoss.size || 240) * normScale;
+      const henryOverhead = (109 + 137 * torsoGrowTick + 95) * normScale;
+      const neededH = henryOverhead + bSize * 1.04;
+      targetZoom = Math.max(0.08, Math.min(0.76, (ch * 0.88) / neededH));
     } else if (isGiantBB) {
       targetZoom = 0.78;
     } else if (isWidePlates) {
