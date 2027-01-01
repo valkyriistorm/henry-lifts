@@ -1220,6 +1220,218 @@
     background: #fff;
   }
 
+  /* === ANIMATED COMIC SPLASH SCREEN === */
+  #splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: calc(20px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom)) 20px;
+    background: radial-gradient(circle at 50% 42%, #ffe066 0%, #ff9f43 52%, #e8453c 100%);
+    overflow: hidden;
+    touch-action: manipulation;
+    transition: opacity 0.38s ease, transform 0.38s ease;
+  }
+  #splash-screen.hide {
+    opacity: 0;
+    transform: scale(1.06);
+    pointer-events: none;
+  }
+  .splash-rays {
+    position: absolute;
+    width: 190vmax;
+    height: 190vmax;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 255, 255, 0.16) 0deg 15deg,
+      rgba(255, 255, 255, 0) 15deg 30deg
+    );
+    animation: splashSpin 26s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes splashSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  .splash-card {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-width: 390px;
+    width: 100%;
+    text-align: center;
+  }
+  .splash-avatar {
+    width: clamp(128px, 34vw, 178px);
+    height: clamp(128px, 34vw, 178px);
+    border-radius: 50%;
+    border: 6px solid var(--ink);
+    background: radial-gradient(circle at 50% 35%, #fff6e5, #ffd23f);
+    box-shadow: 0 10px 0 var(--ink), 0 18px 34px rgba(0, 0, 0, 0.32);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    font-size: 64px;
+    animation: splashBob 2.2s ease-in-out infinite;
+  }
+  .splash-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 18%;
+    transform: scale(1.16);
+  }
+  @keyframes splashBob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-9px) rotate(3deg); }
+  }
+  .splash-title {
+    margin: 0;
+    font-size: clamp(38px, 11vw, 56px);
+    line-height: 0.92;
+    font-weight: 900;
+    color: #fffdf7;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    -webkit-text-stroke: 3px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 6px 0 var(--ink);
+  }
+  .splash-ribbon {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--yellow);
+    border: 3px solid var(--yellow);
+    border-radius: 999px;
+    padding: 4px 16px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.28);
+  }
+  .splash-save-chip {
+    background: rgba(255, 253, 247, 0.94);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .splash-name-row {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 290px;
+  }
+  .splash-name-input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 14px;
+    border: 3.5px solid var(--ink);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    text-align: center;
+    background: #fffdf7;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .splash-play-btn {
+    padding: 14px 38px;
+    font-size: clamp(20px, 5.5vw, 24px);
+    letter-spacing: 1px;
+    border: 4px solid var(--ink);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    color: #fff;
+    text-shadow: 2px 2px 0 var(--ink);
+    box-shadow: 0 7px 0 var(--ink), 0 14px 26px rgba(0,0,0,0.28);
+    animation: splashPulse 1.5s ease-in-out infinite;
+  }
+  .splash-play-btn:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 2px 0 var(--ink);
+    animation: none;
+  }
+  @keyframes splashPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.045); filter: brightness(1.06); }
+  }
+  .splash-foot {
+    position: relative;
+    z-index: 2;
+    font-size: 11px;
+    font-weight: 900;
+    color: rgba(30, 24, 21, 0.78);
+    letter-spacing: 0.4px;
+  }
+
+  /* UI Polish: subtle rank badge on leaderboard button, crisp banked rep indicator, button depth */
+  #btn-leaderboard {
+    position: relative;
+  }
+  #lb-rank-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--red);
+    color: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    font-size: 8px;
+    font-weight: 900;
+    padding: 1px 4px;
+    line-height: 1.1;
+    display: none;
+  }
+  #lb-rank-badge.show { display: inline-block; }
+
+  #pending-chip {
+    position: absolute;
+    bottom: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(30, 24, 21, 0.88);
+    color: #4ade80;
+    border: 2px solid #4ade80;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+    white-space: nowrap;
+  }
+  #pending-chip.show { opacity: 1; }
+
+  .upg-card {
+    box-shadow: 0 3px 0 rgba(30, 24, 21, 0.92);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  .upg-card.can-afford {
+    border-color: #15803d;
+  }
+  .stat-pill {
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .pill-badge {
+    box-shadow: 2px 2px 0 rgba(30, 24, 21, 0.85);
+    letter-spacing: 0.2px;
+  }
+
   /* Toast notifications */
   #toasts {
     position: fixed;
@@ -1546,6 +1758,22 @@
 </style>
 </head>
 <body>
+<!-- SPLASH SCREEN -->
+<div id="splash-screen" role="dialog" aria-label="Welcome to Henry Lifts">
+  <div class="splash-rays"></div>
+  <div class="splash-card">
+    <div class="splash-avatar" id="splash-avatar">💪</div>
+    <h1 class="splash-title">HENRY<br>LIFTS!</h1>
+    <div class="splash-ribbon">INFINITE GAINS</div>
+    <div class="splash-save-chip" id="splash-save-chip" style="display:none;"></div>
+    <div class="splash-name-row" id="splash-name-row">
+      <input class="splash-name-input" id="splash-name-input" type="text" maxlength="24" placeholder="Your nickname (optional)">
+    </div>
+    <button class="splash-play-btn" id="splash-play-btn">💪 PLAY!</button>
+  </div>
+  <div class="splash-foot">Tap fast · Build Beast Mode · Climb the Leaderboard</div>
+</div>
+
 <div id="app">
   <!-- TOP HEADER -->
   <header id="topbar">
@@ -1594,7 +1822,7 @@
       <button class="icon-btn" id="btn-notation" title="Switch Number Format">STD</button>
       <button class="icon-btn" id="btn-bgm" title="Toggle Workout Music">🎵</button>
       <button class="icon-btn" id="btn-sound" title="Toggle Sound Effects">🔊</button>
-      <button class="icon-btn" id="btn-leaderboard" title="Leaderboard">👑</button>
+      <button class="icon-btn" id="btn-leaderboard" title="Leaderboard">👑<span id="lb-rank-badge"></span></button>
       <button class="icon-btn" id="btn-ach" title="Achievements">🏆<span class="badge-dot" id="ach-badge">0</span></button>
       <button class="icon-btn" id="btn-settings" title="Save / Settings">⚙️</button>
     </div>
@@ -1630,6 +1858,8 @@
         </div>
 
         <div id="speech-bubble">Is this... soup?</div>
+
+        <div id="pending-chip"></div>
 
         <div class="object-tag">
           <button class="wt-step-btn" id="btn-wt-down" title="Lighter Weight" aria-label="Lighter weight">◀</button>
@@ -3497,6 +3727,10 @@
           const logo = document.getElementById('brand-logo');
           if (logo) {
             logo.innerHTML = `<img id="brand-face-img" src="${uri}" alt="Henry">`;
+          }
+          const spAv = document.getElementById('splash-avatar');
+          if (spAv) {
+            spAv.innerHTML = `<img src="${uri}" alt="Henry">`;
           }
         }
       };
@@ -5771,6 +6005,19 @@
       prBtn.classList.toggle('ready-glow', ready);
     }
 
+    // Live banked rep chip (shows pending payout waiting for rep completion!)
+    const pChip = document.getElementById('pending-chip');
+    if (pChip) {
+      if (pendingReps.length > 0 && beastTimer <= 0) {
+        let pSum = Big.ZERO;
+        for (const r of pendingReps) pSum = pSum.add(r.gain);
+        pChip.textContent = `LOCKOUT: +${fmt(pSum)}`;
+        pChip.classList.add('show');
+      } else {
+        pChip.classList.remove('show');
+      }
+    }
+
     // Active Buff Chips (skip rewriting DOM if unchanged)
     const br = document.getElementById('buffs-row');
     const buffsHtml = activeBuffs.map(bf => `<div class="buff-chip">${bf.label} <span>${bf.timer.toFixed(1)}s</span></div>`).join('');
@@ -6069,12 +6316,25 @@
     if (!navigator.onLine) return;
     fetchLeaderboard(true).then((data) => {
       lbConnected = true;
+      updateRankBadge(data && data.scores);
       if (document.getElementById('lb-list') && data && data.scores) {
         renderLeaderboardRows(data.scores);
         const st = document.getElementById('lb-status');
         if (st) st.textContent = '🟢 Live · Auto-updating';
       }
     }).catch(() => { lbConnected = false; });
+  }
+
+  function updateRankBadge(scores) {
+    const rb = document.getElementById('lb-rank-badge');
+    if (!rb || !scores || !scores.length) return;
+    const idx = scores.findIndex(r => r.id === state.playerId);
+    if (idx >= 0) {
+      rb.textContent = `#${idx + 1}`;
+      rb.classList.add('show');
+    } else {
+      rb.classList.remove('show');
+    }
   }
 
   function escapeHtml(s) {
@@ -6177,6 +6437,7 @@
     try {
       const data = await fetchLeaderboard(submit);
       lbConnected = true;
+      updateRankBadge(data.scores);
       renderLeaderboardRows(data.scores || []);
       if (st) st.textContent = '🟢 Live · Auto-updating every 5s';
     } catch (_) {
@@ -6184,6 +6445,43 @@
       if (st) st.textContent = 'Offline — will auto-connect when online';
     }
   }
+
+  // === SPLASH SCREEN INIT & DISMISS ===
+  (function initSplash() {
+    const splash = document.getElementById('splash-screen');
+    const playBtn = document.getElementById('splash-play-btn');
+    const nameInput = document.getElementById('splash-name-input');
+    const saveChip = document.getElementById('splash-save-chip');
+    const returning = state.totalTaps > 0 || state.allTimeGains.gt(0);
+    if (returning) {
+      if (saveChip) {
+        saveChip.style.display = 'inline-block';
+        saveChip.textContent = `Tier ${state.prLevel || 0} · ${fmt(state.allTimeGains)} Gains · STR Lv.${(state.baseStrLvl || 0).toLocaleString()}`;
+      }
+      if (playBtn) playBtn.textContent = '🔥 CONTINUE LIFTING!';
+    }
+    if (nameInput && state.playerName && !state.playerName.startsWith('Lifter-')) {
+      nameInput.value = state.playerName;
+    }
+    const dismissSplash = () => {
+      if (!splash || splash.classList.contains('hide')) return;
+      ensureAudio();
+      if (nameInput && nameInput.value.trim()) {
+        state.playerName = nameInput.value.trim().slice(0, 24);
+        saveGame();
+      }
+      ensurePlayerId();
+      sfx.milestone();
+      splash.classList.add('hide');
+      syncLeaderboardSoon(true);
+      setTimeout(() => {
+        if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        if (typeof resizeCanvas === 'function') resizeCanvas();
+      }, 420);
+    };
+    if (playBtn) playBtn.addEventListener('click', dismissSplash);
+    if (nameInput) nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') dismissSplash(); });
+  })();
 
   window.addEventListener('online', () => syncLeaderboardSoon(true));
   document.addEventListener('visibilitychange', () => {
