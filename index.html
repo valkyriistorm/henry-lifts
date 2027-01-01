@@ -1152,6 +1152,25 @@
     100% { opacity: 0; transform: translateY(-14px) scale(0.95); }
   }
 
+  #app.shop-hidden #shop-panel {
+    display: none;
+  }
+
+  #app.shop-hidden #stage-panel {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  #btn-toggle-shop {
+    background: var(--yellow);
+    position: relative;
+  }
+
+  #btn-toggle-shop.shop-closed {
+    background: #86efac;
+  }
+
   /* Responsive mobile layout (portrait phones & tablets) */
   @media (max-width: 860px) {
     #main {
@@ -1416,6 +1435,7 @@
       <button class="icon-btn" id="btn-bgm" title="Toggle Workout Music">🎵</button>
       <button class="icon-btn" id="btn-sound" title="Toggle Sound Effects">🔊</button>
       <button class="icon-btn" id="btn-ach" title="Achievements">🏆<span class="badge-dot" id="ach-badge">0</span></button>
+      <button class="icon-btn" id="btn-toggle-shop" title="Hide / Show Upgrades">🛒</button>
       <button class="icon-btn" id="btn-settings" title="Save / Settings">⚙️</button>
     </div>
   </header>
@@ -1467,6 +1487,7 @@
         <span class="pump-mult" id="pump-mult">×1.00</span>
         <button class="big-lift-btn" id="btn-auto-lift" disabled title="Unlocks at 10M Gains">🔒 AUTO 10M</button>
         <button class="big-lift-btn" id="btn-manual-lift">💪 LIFT!</button>
+        <button class="icon-btn" id="btn-shop-fab" style="display:none;background:#4ade80;color:#fff;text-shadow:1px 1px 0 var(--ink);padding:5px 9px;font-size:10px;white-space:nowrap;" title="Show Upgrades">🛒 SHOP</button>
       </div>
 
       <div class="ticker">
@@ -2834,6 +2855,7 @@
       muted: false,
       bgmMuted: false,
       autoBuyOn: false,
+      shopHidden: false,
       lastSaveTime: Date.now(),
       // Transient (not saved)
     };
@@ -3134,6 +3156,7 @@
       speedLvl: state.speedLvl || 0,
       autoLiftUnlocked: Boolean(state.autoLiftUnlocked),
       autoLiftOn: Boolean(state.autoLiftOn),
+      shopHidden: Boolean(state.shopHidden),
       totalTaps: state.totalTaps,
       beastCount: state.beastCount,
       goldenCaught: state.goldenCaught,
@@ -3170,6 +3193,7 @@
       speedLvl: Number(obj.speedLvl || 0),
       autoLiftUnlocked: Boolean(obj.autoLiftUnlocked),
       autoLiftOn: Boolean(obj.autoLiftOn),
+      shopHidden: Boolean(obj.shopHidden),
       bgmMuted: Boolean(obj.bgmMuted),
     };
   }
@@ -5542,6 +5566,31 @@
    * 9. EVENT WIRING & MAIN LOOP
    * ========================================================================= */
   document.getElementById('stage-card').addEventListener('pointerdown', handleCanvasPointer);
+  function syncShopVisibility() {
+    const appEl = document.getElementById('app');
+    const topBtn = document.getElementById('btn-toggle-shop');
+    const fabBtn = document.getElementById('btn-shop-fab');
+    const hidden = Boolean(state.shopHidden);
+    if (appEl) appEl.classList.toggle('shop-hidden', hidden);
+    if (topBtn) {
+      topBtn.classList.toggle('shop-closed', hidden);
+      topBtn.title = hidden ? 'Show Upgrades' : 'Hide Upgrades';
+      topBtn.textContent = hidden ? '🛒' : '✖';
+    }
+    if (fabBtn) fabBtn.style.display = hidden ? 'inline-flex' : 'none';
+    if (typeof resizeCanvas === 'function') {
+      requestAnimationFrame(resizeCanvas);
+    }
+  }
+  function toggleShopPanel() {
+    state.shopHidden = !state.shopHidden;
+    syncShopVisibility();
+    saveGame();
+  }
+  document.getElementById('btn-toggle-shop').addEventListener('click', toggleShopPanel);
+  document.getElementById('btn-shop-fab').addEventListener('click', toggleShopPanel);
+  syncShopVisibility();
+
   document.getElementById('btn-manual-lift').addEventListener('click', () => {
     ensureAudio();
     doLift(cw * 0.5 + (Math.random() - 0.5) * 60, ch * 0.4, false);
