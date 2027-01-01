@@ -6450,23 +6450,23 @@
   (function initSplash() {
     const splash = document.getElementById('splash-screen');
     const playBtn = document.getElementById('splash-play-btn');
+    const nameRow = document.getElementById('splash-name-row');
     const nameInput = document.getElementById('splash-name-input');
     const saveChip = document.getElementById('splash-save-chip');
-    const returning = state.totalTaps > 0 || state.allTimeGains.gt(0);
+    const hasName = Boolean(state.playerName && state.playerName.trim() && !state.playerName.startsWith('Lifter-'));
+    const returning = state.totalTaps > 0 || state.allTimeGains.gt(0) || hasName;
     if (returning) {
+      if (nameRow) nameRow.style.display = 'none';
       if (saveChip) {
         saveChip.style.display = 'inline-block';
         saveChip.textContent = `Tier ${state.prLevel || 0} · ${fmt(state.allTimeGains)} Gains · STR Lv.${(state.baseStrLvl || 0).toLocaleString()}`;
       }
-      if (playBtn) playBtn.textContent = '🔥 CONTINUE LIFTING!';
-    }
-    if (nameInput && state.playerName && !state.playerName.startsWith('Lifter-')) {
-      nameInput.value = state.playerName;
+      if (playBtn) playBtn.textContent = 'Keep Lifting';
     }
     const dismissSplash = () => {
       if (!splash || splash.classList.contains('hide')) return;
       ensureAudio();
-      if (nameInput && nameInput.value.trim()) {
+      if (!returning && nameInput && nameInput.value.trim()) {
         state.playerName = nameInput.value.trim().slice(0, 24);
         saveGame();
       }
