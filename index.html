@@ -4484,23 +4484,6 @@
       ctx.rotate(headTilt + wobble * 0.5);
       ctx.scale(popSX, popSY);
 
-      // Animated flapping sweatband tails streaming from behind Henry's head!
-      if (curExpr === 'beast' || curExpr === 'strain' || beastTimer > 0 || pressActive) {
-        const flap = Math.sin(t * (beastTimer > 0 ? 22 : 12)) * 7 * scale;
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#1e1815';
-        ctx.lineWidth = 11 * scale;
-        ctx.beginPath();
-        ctx.moveTo(hw * 0.25, -hh * 0.26);
-        ctx.quadraticCurveTo(hw * 0.45, -hh * 0.30 + flap, hw * 0.56, -hh * 0.18 + flap * 1.4);
-        ctx.stroke();
-        ctx.strokeStyle = beastTimer > 0 ? '#ffd23f' : '#e8453c';
-        ctx.lineWidth = 6 * scale;
-        ctx.stroke();
-        ctx.restore();
-      }
-
       if (curExpr === 'beast') {
         const hg = ctx.createRadialGradient(0, 0, hw * 0.14, 0, 0, hw * 0.60);
         hg.addColorStop(0, 'rgba(255,220,60,0.85)');
