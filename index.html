@@ -2917,7 +2917,7 @@
   }
 
   function getBarbellGainsMult(idx) {
-    return Math.pow(1.25, Math.max(0, idx));
+    return Math.pow(1.12, Math.max(0, idx));
   }
 
   function getActiveBarbellIdx(lifetimeLog) {
@@ -3118,17 +3118,17 @@
     },
     {
       id: 'hero', name: 'Super Flex Armor', cost: 250e9,
-      perkText: '×5.0 ALL Gains · +65% Tier Lift Power',
+      perkText: '×2.2 ALL Gains · +65% Tier Lift Power',
       desc: 'Because gravity needed a worthy rival.',
       sleeve: '#dc2626', skin: '#facc15',
-      globalMult: 5.0, prPowerMult: 1.65
+      globalMult: 2.2, prPowerMult: 1.65
     },
     {
       id: 'tuxedo', name: 'Cosmic Tuxedo', cost: 1e18,
-      perkText: '×12 ALL · ×2.5 Whey · +0.020 EXP ^',
+      perkText: '×3.5 ALL · ×1.5 Whey · +0.004 EXP ^',
       desc: 'Black-tie flexing across every galaxy.',
       sleeve: '#312e81', skin: '#e4b392',
-      globalMult: 12.0, wheyMult: 2.5, expAdd: 0.02
+      globalMult: 3.5, wheyMult: 1.5, expAdd: 0.004
     },
   ];
 
@@ -3145,33 +3145,33 @@
   }
 
   const LIFT_UPGRADES = [
-    { id: 'sweatband', name: 'Red Sweatband', icon: '🧣', baseCost: 18, growth: 1.17, baseTap: 1, desc: 'Blocks 4% of sweat. Raises confidence by 200%.' },
-    { id: 'preworkout', name: 'Dry-Scoop Pre-Workout', icon: '🧪', baseCost: 110, growth: 1.18, baseTap: 4, critAdd: 0.008, desc: 'Henry can now hear the color purple.' },
-    { id: 'scream', name: 'Unnecessary Grunting', icon: '📢', baseCost: 580, growth: 1.19, baseTap: 18, desc: 'Echoes across three zip codes.' },
-    { id: 'chalk', name: 'Industrial Chalk Cloud', icon: '☁️', baseCost: 3200, growth: 1.20, baseTap: 85, beastBonus: 0.08, desc: 'Gym banned Henry. Henry lifted the ban.' },
-    { id: 'legday', name: 'Tiny Leg Day Attempt', icon: '🦵', baseCost: 16000, growth: 1.24, globalMult: 1.10, legBoost: 1, desc: 'Visibly improves toothpick calves.' },
-    { id: 'mirror', name: 'Bathroom Mirror Flex', icon: '🪞', baseCost: 92000, growth: 1.20, baseTap: 1600, critMultAdd: 0.12, desc: 'Adds dramatic down-lighting everywhere.' },
-    { id: 'belt', name: 'Tactical Lifting Belt', icon: '🥋', baseCost: 580000, growth: 1.21, baseTap: 10500, desc: 'Prevents Henry from folding like a lawn chair.' },
-    { id: 'grocery', name: 'One-Trip Grocery Grip', icon: '🛍️', baseCost: 4.0e6, growth: 1.23, baseTap: 72000, globalMult: 1.08, desc: 'Forged in the fire of 19 plastic bags at once.' },
-    { id: 'gravity_gloves', name: 'Anti-Gravity Straps', icon: '🧤', baseCost: 4.5e7, growth: 1.23, baseTap: 580000, desc: 'Politely asks gravity to look away.' },
-    { id: 'physics_tutor', name: 'Bribe Isaac Newton', icon: '🍎', baseCost: 5.8e8, growth: 1.25, baseTap: 5.5e6, globalMult: 1.13, desc: 'F = ma, except when Henry says so.' },
-    { id: 'time_curl', name: 'Time-Dilated Bicep Curl', icon: '⏳', baseCost: 8.5e9, growth: 1.26, baseTap: 6.2e7, desc: 'Curls yesterday and tomorrow simultaneously.' },
-    { id: 'singularity_grip', name: 'Event Horizon Grip', icon: '🕳️', baseCost: 1.6e11, growth: 1.27, baseTap: 8.5e8, globalMult: 1.18, desc: 'Infinite friction. Infinite chalk.' },
+    { id: 'sweatband', name: 'Red Sweatband', icon: '🧣', baseCost: 18, growth: 1.20, baseTap: 1, desc: 'Blocks 4% of sweat. Raises confidence by 200%.' },
+    { id: 'preworkout', name: 'Dry-Scoop Pre-Workout', icon: '🧪', baseCost: 110, growth: 1.21, baseTap: 4, critAdd: 0.008, desc: 'Henry can now hear the color purple.' },
+    { id: 'scream', name: 'Unnecessary Grunting', icon: '📢', baseCost: 580, growth: 1.22, baseTap: 18, desc: 'Echoes across three zip codes.' },
+    { id: 'chalk', name: 'Industrial Chalk Cloud', icon: '☁️', baseCost: 3200, growth: 1.23, baseTap: 85, beastBonus: 0.08, desc: 'Gym banned Henry. Henry lifted the ban.' },
+    { id: 'legday', name: 'Tiny Leg Day Attempt', icon: '🦵', baseCost: 16000, growth: 1.26, globalMultAdd: 0.03, legBoost: 1, desc: 'Visibly improves toothpick calves.' },
+    { id: 'mirror', name: 'Bathroom Mirror Flex', icon: '🪞', baseCost: 92000, growth: 1.23, baseTap: 1600, critMultAdd: 0.12, desc: 'Adds dramatic down-lighting everywhere.' },
+    { id: 'belt', name: 'Tactical Lifting Belt', icon: '🥋', baseCost: 580000, growth: 1.24, baseTap: 10500, desc: 'Prevents Henry from folding like a lawn chair.' },
+    { id: 'grocery', name: 'One-Trip Grocery Grip', icon: '🛍️', baseCost: 4.0e6, growth: 1.26, baseTap: 72000, globalMultAdd: 0.04, desc: 'Forged in the fire of 19 plastic bags at once.' },
+    { id: 'gravity_gloves', name: 'Anti-Gravity Straps', icon: '🧤', baseCost: 4.5e7, growth: 1.26, baseTap: 580000, desc: 'Politely asks gravity to look away.' },
+    { id: 'physics_tutor', name: 'Bribe Isaac Newton', icon: '🍎', baseCost: 5.8e8, growth: 1.28, baseTap: 5.5e6, globalMultAdd: 0.05, desc: 'F = ma, except when Henry says so.' },
+    { id: 'time_curl', name: 'Time-Dilated Bicep Curl', icon: '⏳', baseCost: 8.5e9, growth: 1.29, baseTap: 6.2e7, desc: 'Curls yesterday and tomorrow simultaneously.' },
+    { id: 'singularity_grip', name: 'Event Horizon Grip', icon: '🕳️', baseCost: 1.6e11, growth: 1.30, baseTap: 8.5e8, globalMultAdd: 0.06, desc: 'Infinite friction. Infinite chalk.' },
   ];
 
   const BRO_UPGRADES = [
-    { id: 'mom', name: "Kelly Nagging", icon: '📣', baseCost: 45, growth: 1.16, baseGps: 0.9, desc: '"Are you STILL lifting in the basement?!"' },
-    { id: 'blender', name: 'Loud Protein Blender', icon: '🥤', baseCost: 290, growth: 1.17, baseGps: 5.5, desc: 'Runs at 4 AM. Neighbors weep.' },
-    { id: 'spotter', name: 'Gym Bro Spotter', icon: '🧢', baseCost: 1650, growth: 1.17, baseGps: 28, desc: '"It\'s all you bro!" (It is not.)' },
-    { id: 'hamster', name: 'Buff Hamster Wheel', icon: '🐹', baseCost: 5600, growth: 1.16, baseGps: 210, desc: 'Tiny headband included.' },
-    { id: 'tripod', name: 'Influencer Tripod', icon: '📱', baseCost: 36000, growth: 1.16, baseGps: 1250, desc: 'Gains multiply if someone watches.' },
-    { id: 'clone', name: 'Slightly Smaller Henry', icon: '👬', baseCost: 260000, growth: 1.17, baseGps: 8400, desc: 'Formed from discarded sweatband DNA.' },
-    { id: 'franchise', name: "Henry's 24/7 Basement", icon: '🏪', baseCost: 2.1e6, growth: 1.18, baseGps: 65000, desc: 'Franchising worldwide.' },
-    { id: 'orbital_rack', name: 'Orbital Squat Station', icon: '🛰️', baseCost: 2.0e7, growth: 1.19, baseGps: 560000, desc: 'Zero-G squats still count as PRs.' },
-    { id: 'dyson', name: 'Dyson Cable Machine', icon: '☀️', baseCost: 2.2e8, growth: 1.20, baseGps: 5.5e6, desc: 'Harnessing stars for sick triceps.' },
-    { id: 'blackhole_gym', name: 'Black Hole Deadlift Pit', icon: '🌀', baseCost: 3.0e9, growth: 1.21, baseGps: 6.2e7, desc: 'Wait times are literally infinite.' },
-    { id: 'multiverse_corp', name: 'Multiverse Fitness LLC', icon: '🌐', baseCost: 4.8e10, growth: 1.22, baseGps: 8.2e8, desc: 'Every parallel Henry lifts for you.' },
-    { id: 'reality_bar', name: 'Reality-Editing Barbell', icon: '📐', baseCost: 9.0e11, growth: 1.24, baseGps: 1.2e10, desc: 'Directly types extra zeros into existence.' },
+    { id: 'mom', name: "Kelly Nagging", icon: '📣', baseCost: 45, growth: 1.20, baseGps: 0.9, desc: '"Are you STILL lifting in the basement?!"' },
+    { id: 'blender', name: 'Loud Protein Blender', icon: '🥤', baseCost: 290, growth: 1.21, baseGps: 5.5, desc: 'Runs at 4 AM. Neighbors weep.' },
+    { id: 'spotter', name: 'Gym Bro Spotter', icon: '🧢', baseCost: 1650, growth: 1.21, baseGps: 28, desc: '"It\'s all you bro!" (It is not.)' },
+    { id: 'hamster', name: 'Buff Hamster Wheel', icon: '🐹', baseCost: 5600, growth: 1.20, baseGps: 210, desc: 'Tiny headband included.' },
+    { id: 'tripod', name: 'Influencer Tripod', icon: '📱', baseCost: 36000, growth: 1.20, baseGps: 1250, desc: 'Gains multiply if someone watches.' },
+    { id: 'clone', name: 'Slightly Smaller Henry', icon: '👬', baseCost: 260000, growth: 1.21, baseGps: 8400, desc: 'Formed from discarded sweatband DNA.' },
+    { id: 'franchise', name: "Henry's 24/7 Basement", icon: '🏪', baseCost: 2.1e6, growth: 1.22, baseGps: 65000, desc: 'Franchising worldwide.' },
+    { id: 'orbital_rack', name: 'Orbital Squat Station', icon: '🛰️', baseCost: 2.0e7, growth: 1.23, baseGps: 560000, desc: 'Zero-G squats still count as PRs.' },
+    { id: 'dyson', name: 'Dyson Cable Machine', icon: '☀️', baseCost: 2.2e8, growth: 1.24, baseGps: 5.5e6, desc: 'Harnessing stars for sick triceps.' },
+    { id: 'blackhole_gym', name: 'Black Hole Deadlift Pit', icon: '🌀', baseCost: 3.0e9, growth: 1.25, baseGps: 6.2e7, desc: 'Wait times are literally infinite.' },
+    { id: 'multiverse_corp', name: 'Multiverse Fitness LLC', icon: '🌐', baseCost: 4.8e10, growth: 1.26, baseGps: 8.2e8, desc: 'Every parallel Henry lifts for you.' },
+    { id: 'reality_bar', name: 'Reality-Editing Barbell', icon: '📐', baseCost: 9.0e11, growth: 1.28, baseGps: 1.2e10, desc: 'Directly types extra zeros into existence.' },
   ];
 
   const BEAST_UPGRADES = [
@@ -3363,25 +3363,25 @@
 
   function getGlobalExponent() {
     let exp = 1.0;
-    exp += state.bigBangs * 0.03;
-    exp += (state.cosmicOwned.c_exp || 0) * 0.015;
+    exp += state.bigBangs * 0.012;
+    exp += (state.cosmicOwned.c_exp || 0) * 0.005;
     const eq = getEquippedOutfit();
     if (eq.expAdd) exp += eq.expAdd;
     if (state.creatine.isPos()) {
-      exp += Math.min(0.45, Math.log10(state.creatine.log10() + 10) * 0.06);
-      // Still strictly growing infinitely via log!
-      exp += Math.max(0, state.creatine.log10()) * 0.008;
+      exp += Math.min(0.12, Math.log10(state.creatine.log10() + 10) * 0.015);
+      // Gentle infinite climb without runaway Infinity spikes
+      exp += Math.max(0, state.creatine.log10()) * 0.002;
     }
     return exp;
   }
 
   function getWheyMult() {
     if (!state.whey.isPos()) return Big.ONE;
-    const perCrystalBase = 1.5;
+    const perCrystalBase = 0.65;
     const perkPow = state.cosmicOwned.c_whey_pow || 0;
-    // whey bonus = (1 + whey * 0.5) * 5^perkPow
+    // whey bonus = (1 + whey * 0.65) * 1.8^perkPow
     const baseBonus = state.whey.mul(perCrystalBase).add(Big.ONE);
-    if (perkPow > 0) return baseBonus.mul(Big.fromLog10(perkPow * Math.log10(5)));
+    if (perkPow > 0) return baseBonus.mul(Big.fromLog10(perkPow * Math.log10(1.8)));
     return baseBonus;
   }
 
@@ -3391,26 +3391,28 @@
     mult = mult.mul(getWheyMult());
     // Whey universal power perk
     const wp = state.wheyOwned.w_power || 0;
-    if (wp > 0) mult = mult.mul(Big.fromLog10(wp * Math.log10(2.5)));
-    // Lift upgrades with globalMult
+    if (wp > 0) mult = mult.mul(Big.fromLog10(wp * Math.log10(1.45)));
+    // Lift upgrades with gentle additive global % bonus (prevents exponential runaway!)
+    let addGlobalPct = 0;
     for (const u of LIFT_UPGRADES) {
-      if (u.globalMult) {
+      if (u.globalMultAdd) {
         const lvl = state.liftOwned[u.id] || 0;
-        if (lvl > 0) mult = mult.mul(Big.fromLog10(lvl * Math.log10(u.globalMult)));
+        if (lvl > 0) addGlobalPct += lvl * u.globalMultAdd;
       }
     }
-    // Equipped outfit perk & collection bonus (+15% ALL per owned outfit!)
+    if (addGlobalPct > 0) mult = mult.mul(1 + addGlobalPct);
+    // Equipped outfit perk & collection bonus (+8% ALL per owned outfit!)
     const eq = getEquippedOutfit();
     if (eq.globalMult) mult = mult.mul(eq.globalMult);
     const ownedOutfitCount = Object.keys(state.ownedOutfits || {}).length;
-    if (ownedOutfitCount > 0) mult = mult.mul(Big.fromLog10(ownedOutfitCount * Math.log10(1.15)));
-    // PR / Tier Lift bonus (+50% multiplicative per cleared heavy lift!)
+    if (ownedOutfitCount > 0) mult = mult.mul(Big.fromLog10(ownedOutfitCount * Math.log10(1.08)));
+    // PR / Tier Lift bonus (+22% multiplicative per cleared heavy lift!)
     if (state.prLevel > 0) {
-      mult = mult.mul(Big.fromLog10(state.prLevel * Math.log10(1.5)));
+      mult = mult.mul(Big.fromLog10(state.prLevel * Math.log10(1.22)));
     }
-    // Achievement bonus (+12% multiplicative each!)
+    // Achievement bonus (+5% multiplicative each!)
     const achCount = Object.keys(state.achievements).length;
-    if (achCount > 0) mult = mult.mul(Big.fromLog10(achCount * Math.log10(1.12)));
+    if (achCount > 0) mult = mult.mul(Big.fromLog10(achCount * Math.log10(1.05)));
     // Active golden buffs
     for (const bf of activeBuffs) {
       if (bf.type === 'mult') mult = mult.mul(bf.mult);
@@ -3458,7 +3460,7 @@
   // PROVEN IDLE-GAME BASE STRENGTH SYSTEM (exponential cost 1.15^n + ^0.74 curve + 25-lvl milestones + slight Gains scaling!)
   function getBaseStrGainsMult() {
     const l = state && state.allTimeGains ? Math.max(0, state.allTimeGains.log10()) : 0;
-    return 1 + Math.pow(l, 1.12) * 0.09;
+    return 1 + Math.pow(l, 0.90) * 0.05;
   }
 
   function getBaseStrength(lvlOverride) {
@@ -3532,7 +3534,7 @@
     const eq = getEquippedOutfit();
     if (eq.tapMult) base = base.mul(eq.tapMult);
     const wt = state.wheyOwned.w_tap || 0;
-    if (wt > 0) base = base.mul(Big.fromLog10(wt * Math.log10(3)));
+    if (wt > 0) base = base.mul(Big.fromLog10(wt * Math.log10(1.55)));
     // Heavier selected barbell weights yield MORE gains per rep!
     const bbIdx = getActiveBarbellIdx(Math.max(0, state.allTimeGains.log10()));
     base = base.mul(getBarbellGainsMult(bbIdx));
@@ -3557,7 +3559,7 @@
     const eq = getEquippedOutfit();
     if (eq.gpsMult) base = base.mul(eq.gpsMult);
     const wg = state.wheyOwned.w_gps || 0;
-    if (wg > 0) base = base.mul(Big.fromLog10(wg * Math.log10(3)));
+    if (wg > 0) base = base.mul(Big.fromLog10(wg * Math.log10(1.55)));
     let total = base.mul(getGlobalMult());
     if (includePump && beastTimer > 0) total = total.mul(getPumpMult());
     const exp = getGlobalExponent();
@@ -3566,22 +3568,22 @@
   }
 
   // Prestige Formulas (smooth, never-capping infinite scaling!)
-  const WHEY_UNLOCK_LOG = 5; // 100K runGains for first Whey
+  const WHEY_UNLOCK_LOG = 6.5; // ~3.16M runGains for first Whey
   function getPendingWhey() {
     const l = state.runGains.log10();
     if (l < WHEY_UNLOCK_LOG) return Big.ZERO;
     const eq = getEquippedOutfit();
-    const perkMultLog = (state.wheyOwned.w_whey || 0) * Math.log10(1.8) + Math.log10(eq.wheyMult || 1);
+    const perkMultLog = (state.wheyOwned.w_whey || 0) * Math.log10(1.25) + Math.log10(eq.wheyMult || 1);
     const val = Big.fromLog10((l - WHEY_UNLOCK_LOG) / 2.2 + perkMultLog).floor();
     return val;
   }
 
-  const CREATINE_UNLOCK_LOG = 3; // 1K runWhey for first Cosmic Creatine
+  const CREATINE_UNLOCK_LOG = 4.5; // ~31.6K total Whey for first Cosmic Creatine
   function getPendingCreatine() {
     const totalWhey = state.whey.add(getPendingWhey());
     const l = totalWhey.log10();
     if (l < CREATINE_UNLOCK_LOG) return Big.ZERO;
-    const perkMultLog = (state.cosmicOwned.c_creatine_gain || 0) * Math.log10(2);
+    const perkMultLog = (state.cosmicOwned.c_creatine_gain || 0) * Math.log10(1.4);
     return Big.fromLog10((l - CREATINE_UNLOCK_LOG) / 2.0 + perkMultLog).floor();
   }
 
@@ -3596,8 +3598,8 @@
 
   function getPrReward(level) {
     // Instant gains reward proportional to current power OR boss target
-    const fromBoss = getPrTarget(level).mul(4.5);
-    const fromPower = getTapPower(false).mul(65).add(getGps(false).mul(18));
+    const fromBoss = getPrTarget(level).mul(2.5);
+    const fromPower = getTapPower(false).mul(18).add(getGps(false).mul(6));
     return Big.max(fromBoss, fromPower);
   }
 
@@ -4730,8 +4732,8 @@
     const legDrawH = baseBodyH * (1 - splitRatio + 0.04); // fixed normal human legs!
     const legDrawW = baseBodyH * (1 + kneeBend * 0.11);   // fixed normal human leg width!
 
-    // Upper torso scales taller & wider as Base Strength climbs (classic heroic skip-leg-day silhouette!)
-    const torsoGrow = 1 + Math.min(0.42, Math.pow(strLvl / 500, 0.74) * 0.42);
+    // Upper torso scales 3x faster & 2x taller/wider as Base Strength climbs (classic heroic skip-leg-day silhouette!)
+    const torsoGrow = 1 + Math.min(0.84, Math.pow(strLvl / 165, 0.74) * 0.84);
     const torsoW = baseBodyH * swoleWidth * (1 + (torsoGrow - 1) * 0.85);
     const torsoH = baseBodyH * (splitRatio + 0.04) * torsoGrow * (1 - kneeBend * 0.05);
 
@@ -5333,9 +5335,9 @@
         hypeTimer = 1.4;
         sfx.golden();
         spawnParticles(x, gy, 24, 'confetti');
-        const bonusMult = Math.pow(2, state.wheyOwned.w_golden || 0);
+        const bonusMult = 1 + (state.wheyOwned.w_golden || 0) * 0.45;
         if (g.burst) {
-          const burst = getTapPower(false).mul(120 * bonusMult).add(getGps(false).mul(90 * bonusMult));
+          const burst = getTapPower(false).mul(28 * bonusMult).add(getGps(false).mul(22 * bonusMult));
           addGains(burst);
           showToast(`${g.icon} ${g.name}! +${fmt(burst)}`);
           say('FREE GAINZ FROM THE SKY!', 3.2);
@@ -5345,8 +5347,9 @@
           sfx.beast();
           showToast(`${g.icon} ${g.name}! BEAST MODE!`);
         } else {
-          activeBuffs.push({ id: g.kind + Date.now(), label: `${g.icon} ×${g.mult * bonusMult}`, mult: g.mult * bonusMult, timer: g.dur, maxTimer: g.dur, type: 'mult' });
-          showToast(`${g.icon} ${g.name}: ×${g.mult * bonusMult} for ${g.dur}s!`);
+          const buffMult = Math.round(g.mult * bonusMult * 100) / 100;
+          activeBuffs.push({ id: g.kind + Date.now(), label: `${g.icon} ×${buffMult}`, mult: buffMult, timer: g.dur, maxTimer: g.dur, type: 'mult' });
+          showToast(`${g.icon} ${g.name}: ×${buffMult} for ${g.dur}s!`);
           say('WHOA I FEEL TINGLY!', 3.0);
         }
         return;
@@ -5372,13 +5375,13 @@
     const boss = getTierBoss(state.prLevel);
     prActive = false;
     if (won) {
-      const reward = getPrReward(state.prLevel).mul(boss.isEmpire ? 5 : 1);
+      const reward = getPrReward(state.prLevel).mul(boss.isEmpire ? 2.5 : 1);
       state.prLevel += 1;
       hypeTimer = 2.6;
       addGains(reward);
       sfx.tierWin(Boolean(boss.isEmpire));
       spawnParticles(cw * 0.5, ch * 0.4, boss.isEmpire ? 85 : 46, 'confetti');
-      showToast(`🏆 LIFTED ${boss.name.toUpperCase()}! → ${boss.unlockVenue}! (+50% ALL GAINS!)`);
+      showToast(`🏆 LIFTED ${boss.name.toUpperCase()}! → ${boss.unlockVenue}! (+22% ALL GAINS!)`);
       say(boss.isEmpire ? 'I JUST LIFTED NEW YORK CITY!!' : 'EASY!! NEXT HEAVY THING!!', 4.0);
       if (boss.isEmpire) {
         openModal('🗽 EMPIRE STATE CONQUERED!!', `
@@ -5707,7 +5710,7 @@
         let eff = '';
         if (u.baseTap) eff += `+${fmt(u.baseTap)}/tap `;
         if (u.baseGps) eff += `+${fmt(u.baseGps)}/s `;
-        if (u.globalMult) eff += `×${u.globalMult.toFixed(2)} ALL `;
+        if (u.globalMultAdd) eff += `+${Math.round(u.globalMultAdd * 100)}% ALL `;
         if (u.critAdd) eff += `+${(u.critAdd * 100).toFixed(1)}% crit `;
         if (u.critMultAdd) eff += `+${u.critMultAdd.toFixed(2)}× crit `;
         if (u.beastMultAdd) eff += `+${u.beastMultAdd.toFixed(2)}× Beast `;
@@ -5738,7 +5741,7 @@
       html += `
         <div class="prestige-hero" style="background:linear-gradient(135deg,#ffe5b4,#ffb703);">
           <h3>👕 HENRY'S LOCKER ROOM</h3>
-          <p>Buy outfits for permanent <b>Signature Perks</b>! Every owned outfit also adds a <b>+15% Collection Bonus</b> (Owned: <b>${ownedCount}/${OUTFITS.length}</b> → ×${fmt(Big.fromLog10(ownedCount * Math.log10(1.15)))} ALL!)</p>
+          <p>Buy outfits for permanent <b>Signature Perks</b>! Every owned outfit also adds a <b>+8% Collection Bonus</b> (Owned: <b>${ownedCount}/${OUTFITS.length}</b> → ×${fmt(Big.fromLog10(ownedCount * Math.log10(1.08)))} ALL!)</p>
         </div>
       `;
       for (const o of OUTFITS) {
@@ -5810,7 +5813,7 @@
 
         <div class="prestige-hero bigbang">
           <h3>💥 BIG BANG BRO #${state.bigBangs + 1}</h3>
-          <p>Reset EVERYTHING below for a permanent <b>+0.030 EXPONENT</b> & Reality Layer! (Current Big Bangs: <b>${state.bigBangs}</b>)</p>
+          <p>Reset EVERYTHING below for a permanent <b>+0.012 EXPONENT</b> & Reality Layer! (Current Big Bangs: <b>${state.bigBangs}</b>)</p>
           <button class="prestige-action bigbang" id="btn-bigbang" ${canBB ? '' : 'disabled'}>
             ${canBB ? 'SHATTER REALITY!' : `Need ${fmt(bbReq)} Cosmic Creatine`}
           </button>
@@ -6760,7 +6763,7 @@
 
     // Smooth cinematic camera zoom-out scaled smoothly to every Tier Boss's real-to-human size!
     const normScale = Math.min(cw / 465, ch / 425, 1.19);
-    const torsoGrowTick = 1 + Math.min(0.42, Math.pow((state.baseStrLvl || 0) / 500, 0.74) * 0.42);
+    const torsoGrowTick = 1 + Math.min(0.84, Math.pow((state.baseStrLvl || 0) / 165, 0.74) * 0.84);
     const activeBoss = prActive ? getTierBoss(state.prLevel) : null;
     const lifeLogNow = Math.max(0, state.allTimeGains.log10());
     const curBB = getCurrentBarbell(lifeLogNow);
