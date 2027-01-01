@@ -5,32 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#fff6e5">
+<meta name="theme-color" content="#374151">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>HENRY LIFTS! — Infinite Gains</title>
 <style>
   :root {
-    --ink: #1e1815;
-    --cream: #fff6e5;
-    --cream-2: #f7ead0;
-    --card: #fffdf7;
-    --red: #e8453c;
-    --red-dark: #b62d26;
-    --orange: #ff8c24;
-    --yellow: #ffd23f;
-    --yellow-dark: #d9a008;
-    --teal: #18a999;
+    --ink: #111827;
+    --cream: #e5e7eb;
+    --cream-2: #cbd5e1;
+    --card: #f8fafc;
+    --red: #dc2626;
+    --red-dark: #991b1b;
+    --orange: #f97316;
+    --yellow: #e5e7eb;
+    --yellow-dark: #6b7280;
+    --teal: #14b8a6;
     --teal-dark: #0f766e;
-    --blue: #2e86de;
-    --blue-dark: #1d5fa3;
+    --blue: #3b82f6;
+    --blue-dark: #1d4ed8;
     --purple: #7c3aed;
     --purple-dark: #5b21b6;
     --pink: #ec4899;
-    --green: #22c55e;
+    --green: #16a34a;
     --green-dark: #15803d;
-    --muted: #6f6259;
+    --muted: #475569;
     --shadow: 4px 4px 0 var(--ink);
     --shadow-sm: 2px 2px 0 var(--ink);
     --radius: 14px;
@@ -65,7 +65,7 @@
     border-radius: 10px;
     font-weight: 900;
     color: var(--ink);
-    background: var(--yellow);
+    background: #d1d5db;
     box-shadow: var(--shadow-sm);
     transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s ease;
   }
@@ -97,9 +97,9 @@
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
     background:
-      radial-gradient(circle at 12% 10%, rgba(255, 210, 63, 0.18), transparent 40%),
-      radial-gradient(circle at 90% 90%, rgba(232, 69, 60, 0.16), transparent 45%),
-      #2a2421;
+      radial-gradient(circle at 12% 10%, rgba(203, 213, 225, 0.14), transparent 40%),
+      radial-gradient(circle at 90% 90%, rgba(100, 116, 139, 0.18), transparent 45%),
+      #1f242c;
   }
 
   /* Top Header */
@@ -186,7 +186,7 @@
   }
 
   .stat-pill.primary {
-    background: linear-gradient(180deg, #fff5b8 0%, #ffd23f 100%);
+    background: linear-gradient(180deg, #f3f4f6 0%, #cbd5e1 100%);
     min-width: 145px;
   }
 
@@ -525,8 +525,8 @@
     bottom: 10px;
     right: 10px;
     background: rgba(30,24,21,0.82);
-    color: var(--yellow);
-    border: 2px solid var(--yellow);
+    color: #f9fafb;
+    border: 2px solid #cbd5e1;
     border-radius: 999px;
     padding: 3px 10px;
     font-size: 10px;
@@ -595,7 +595,9 @@
   .big-lift-btn {
     padding: 5px 14px;
     font-size: 13px;
-    background: linear-gradient(180deg, #ffe066, #ff9f43);
+    background: linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
+    color: #fff;
+    text-shadow: 1px 1px 0 var(--ink);
     white-space: nowrap;
   }
 
@@ -658,30 +660,34 @@
   }
 
   .tab-btn.active {
-    background: var(--yellow);
+    background: #374151;
+    color: #f9fafb;
     transform: translateY(2px);
     z-index: 2;
   }
 
   .tab-btn[data-tab="beast"].active {
-    background: #ff9f43;
-    color: #1e1815;
+    background: #4b5563;
+    color: #fde68a;
   }
 
   .tab-btn[data-tab="outfits"].active {
-    background: #ffd6a5;
+    background: #4b5563;
+    color: #f9fafb;
   }
 
   .tab-btn[data-tab="whey"].active {
-    background: #8be8dc;
+    background: #0f766e;
+    color: #f0fdfa;
   }
 
   .tab-btn[data-tab="cosmos"].active {
-    background: #c4b5fd;
+    background: #5b21b6;
+    color: #f5f3ff;
   }
 
-  .buy-bar.beast-bg { background: #ff9f43; }
-  .buy-bar.outfits-bg { background: #ffd6a5; }
+  .buy-bar.beast-bg { background: #6b7280; }
+  .buy-bar.outfits-bg { background: #6b7280; }
 
   #btn-auto-lift {
     padding: 5px 10px;
@@ -774,25 +780,26 @@
     align-items: center;
     gap: 5px;
     padding: 8px;
-    background: var(--yellow);
+    background: #4b5563;
     border-top: 3px solid var(--ink);
     border-bottom: 3px solid var(--ink);
     flex-shrink: 0;
   }
 
-  .buy-bar.whey-bg { background: #8be8dc; }
-  .buy-bar.cosmos-bg { background: #c4b5fd; }
+  .buy-bar.whey-bg { background: #0f766e; }
+  .buy-bar.cosmos-bg { background: #5b21b6; }
 
   .buy-qty-btn {
     padding: 4px 8px;
     font-size: 11px;
-    background: var(--card);
+    background: #f3f4f6;
+    color: #111827;
     box-shadow: 1.5px 1.5px 0 var(--ink);
   }
 
   .buy-qty-btn.active {
-    background: var(--ink);
-    color: var(--yellow);
+    background: #111827;
+    color: #f9fafb;
   }
 
   .buy-all-btn {
@@ -1231,7 +1238,7 @@
     justify-content: center;
     gap: 14px;
     padding: calc(20px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom)) 20px;
-    background: radial-gradient(circle at 50% 42%, #ffe066 0%, #ff9f43 52%, #e8453c 100%);
+    background: radial-gradient(circle at 50% 42%, #6b7280 0%, #374151 54%, #111827 100%);
     overflow: hidden;
     touch-action: manipulation;
     transition: opacity 0.38s ease, transform 0.38s ease;
@@ -1307,8 +1314,8 @@
   .splash-ribbon {
     display: inline-block;
     background: var(--ink);
-    color: var(--yellow);
-    border: 3px solid var(--yellow);
+    color: #f9fafb;
+    border: 3px solid #cbd5e1;
     border-radius: 999px;
     padding: 4px 16px;
     font-size: 12px;
@@ -1372,7 +1379,7 @@
     z-index: 2;
     font-size: 11px;
     font-weight: 900;
-    color: rgba(30, 24, 21, 0.78);
+    color: rgba(243, 244, 246, 0.85);
     letter-spacing: 0.4px;
   }
 
@@ -1448,8 +1455,8 @@
 
   .toast {
     background: var(--ink);
-    color: var(--yellow);
-    border: 3px solid var(--yellow);
+    color: #f9fafb;
+    border: 3px solid #cbd5e1;
     border-radius: 999px;
     padding: 6px 16px;
     font-size: 13px;
@@ -1787,22 +1794,17 @@
 
     <div class="stat-strip">
       <div class="stat-pill primary">
-        <span class="stat-label">Gains</span>
+        <span class="stat-label">Total Gains</span>
         <span class="stat-value" id="stat-gains">0</span>
-        <span class="stat-sub" id="stat-mass">0.00 marshmallows</span>
+        <span class="stat-sub" id="stat-mass">Avail: 0</span>
       </div>
-      <div class="stat-pill" style="background:linear-gradient(180deg,#ffedd5 0%,#fdba74 100%);">
-        <span class="stat-label">Base Strength</span>
+      <div class="stat-pill" style="background:linear-gradient(180deg,#f1f5f9 0%,#cbd5e1 100%);">
+        <span class="stat-label">Strength</span>
         <span class="stat-value" id="stat-str">1.0</span>
         <span class="stat-sub" id="stat-str-lvl">Lv.0</span>
       </div>
       <div class="stat-pill">
-        <span class="stat-label">Per Tap</span>
-        <span class="stat-value" id="stat-tap">1</span>
-        <span class="stat-sub" id="stat-crit">Crit 5% (×2)</span>
-      </div>
-      <div class="stat-pill">
-        <span class="stat-label">Per Sec</span>
+        <span class="stat-label">Gains per Second</span>
         <span class="stat-value" id="stat-gps">0</span>
         <span class="stat-sub" id="stat-mult">Total ×1.00</span>
       </div>
@@ -1819,7 +1821,6 @@
     </div>
 
     <div class="top-actions">
-      <button class="icon-btn" id="btn-notation" title="Switch Number Format">STD</button>
       <button class="icon-btn" id="btn-bgm" title="Toggle Workout Music">🎵</button>
       <button class="icon-btn" id="btn-sound" title="Toggle Sound Effects">🔊</button>
       <button class="icon-btn" id="btn-leaderboard" title="Leaderboard">👑<span id="lb-rank-badge"></span></button>
@@ -3149,7 +3150,7 @@
   ];
 
   const BRO_UPGRADES = [
-    { id: 'mom', name: "Mom Cheering", icon: '📣', baseCost: 45, growth: 1.16, baseGps: 0.9, desc: '"You look so strong, sweetie!"' },
+    { id: 'mom', name: "Kelly Nagging", icon: '📣', baseCost: 45, growth: 1.16, baseGps: 0.9, desc: '"Are you STILL lifting in the basement?!"' },
     { id: 'blender', name: 'Loud Protein Blender', icon: '🥤', baseCost: 290, growth: 1.17, baseGps: 5.5, desc: 'Runs at 4 AM. Neighbors weep.' },
     { id: 'spotter', name: 'Gym Bro Spotter', icon: '🧢', baseCost: 1650, growth: 1.17, baseGps: 28, desc: '"It\'s all you bro!" (It is not.)' },
     { id: 'hamster', name: 'Buff Hamster Wheel', icon: '🐹', baseCost: 5600, growth: 1.16, baseGps: 210, desc: 'Tiny headband included.' },
@@ -3185,7 +3186,7 @@
     { id: 'c_whey_pow', name: 'Transcendent Whey', icon: '🥛', baseCost: 2, growth: 3.5, max: 0, desc: 'Makes every Whey Crystal legendary.' },
     { id: 'c_creatine_gain', name: 'Cosmic Scoop Physics', icon: '🧬', baseCost: 4, growth: 4.0, max: 0, desc: 'More Cosmic Creatine every Ascension.' },
     { id: 'c_auto_lift', name: 'Auto-Flex Reflex', icon: '🤖', baseCost: 3, growth: 5.0, max: 1, desc: 'Automatically buys upgrades for you.' },
-    { id: 'c_auto_tap', name: 'Hyper-Twitch Muscle', icon: '⚡', baseCost: 6, growth: 4.0, max: 10, desc: 'Henry keeps curling on his own.' },
+    { id: 'c_auto_tap', name: 'Hyper-Twitch Muscle', icon: '⚡', baseCost: 6, growth: 4.0, max: 10, desc: 'Significantly extends Beast Mode duration!' },
     { id: 'c_exp', name: 'Break The Exponent', icon: '🚀', baseCost: 12, growth: 6.0, max: 0, desc: 'Gains go completely off the rails.' },
   ];
 
@@ -3414,7 +3415,7 @@
   }
 
   function getBeastDuration() {
-    return 10 + (state.beastOwned?.b_dur || 0) * 1.5;
+    return 10 + (state.beastOwned?.b_dur || 0) * 1.5 + (state.cosmicOwned?.c_auto_tap || 0) * 6.0;
   }
 
   function getBeastCooldownFloor() {
@@ -5876,13 +5877,11 @@
   }
 
   function updateHUD() {
-    document.getElementById('stat-gains').textContent = fmt(state.gains);
-    document.getElementById('stat-mass').textContent = fmtSillyMass(state.gains);
+    document.getElementById('stat-gains').textContent = fmt(state.allTimeGains);
+    document.getElementById('stat-mass').textContent = `Avail: ${fmt(state.gains)}`;
     document.getElementById('stat-str').textContent = fmt(getBaseStrength());
     const sTierNow = getArmTier(state.baseStrLvl || 0);
     document.getElementById('stat-str-lvl').textContent = `Lv.${(state.baseStrLvl || 0).toLocaleString()} · ${sTierNow.name}`;
-    document.getElementById('stat-tap').textContent = fmt(getTapPower(true));
-    document.getElementById('stat-crit').textContent = `Crit ${Math.round(getCritChance() * 100)}% (×${getCritMult().toFixed(1)})`;
     document.getElementById('stat-gps').textContent = fmt(getGps(true));
     document.getElementById('stat-mult').textContent = `Mult ×${fmt(getGlobalMult())}`;
 
@@ -6263,14 +6262,6 @@
     updateHUD();
   });
 
-  document.getElementById('btn-notation').addEventListener('click', () => {
-    state.notation = state.notation === 'std' ? 'sci' : 'std';
-    document.getElementById('btn-notation').textContent = state.notation.toUpperCase();
-    uiDirty = true;
-    renderShop();
-    updateHUD();
-  });
-
   document.getElementById('btn-bgm').addEventListener('click', () => {
     state.bgmMuted = !state.bgmMuted;
     document.getElementById('btn-bgm').textContent = state.bgmMuted ? '🔇' : '🎵';
@@ -6500,7 +6491,7 @@
 
   // Initialize!
   loadGame();
-  document.getElementById('btn-notation').textContent = state.notation.toUpperCase();
+  state.notation = 'std';
   document.getElementById('btn-bgm').textContent = state.bgmMuted ? '🔇' : '🎵';
   document.getElementById('btn-bgm').style.opacity = state.bgmMuted ? '0.6' : '1';
   document.getElementById('btn-sound').textContent = state.muted ? '🔕' : '🔊';
