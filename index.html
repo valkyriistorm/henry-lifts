@@ -900,6 +900,28 @@
     flex-shrink: 0;
   }
 
+  .upg-card.equip-card .upg-icon.equip-icon {
+    width: 56px;
+    height: 56px;
+    padding: 3px;
+    background: linear-gradient(145deg, #f8fafc, #cbd5e1);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 2px 0 rgba(17,24,39,0.25);
+  }
+  .upg-card.owned-equip {
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
+    border-color: #15803d !important;
+  }
+  .upg-card.owned-equip .upg-icon.equip-icon {
+    background: linear-gradient(145deg, #fef9c3, #fde047);
+    border-color: #15803d;
+  }
+  .upg-buy.equip-built-btn:disabled {
+    filter: none !important;
+    opacity: 0.96 !important;
+    background-image: var(--btn-green) !important;
+    color: #fff !important;
+  }
+
   .upg-info {
     min-width: 0;
   }
@@ -4348,29 +4370,55 @@
 
   // Render purchased Gym Equipment props softly along the back gym floor + up to 4 animated Nano Banana Gym Bros!
   function drawBackgroundBros(t, floorY, scale) {
-    // 1. Owned Permanent Gym Equipment props parked naturally behind Henry along the back edge
+    // 1. Owned Permanent Gym Equipment props — responsive layout with real contact shadows so all 8 fit cleanly on desktop & mobile!
     const ownedEq = state.ownedEquipment || {};
+    const maxSpread = Math.min(340 * scale, Math.max(155, cw * 0.43));
     const eqSpots = [
-      { id: 'olympic_stage', ox: 0,    oy: 12,  h: 64, underHenry: true },
-      { id: 'bench',         ox: -275, oy: -4,  h: 72 },
-      { id: 'dumbbells',     ox:  275, oy: -4,  h: 64 },
-      { id: 'squat_rack',    ox: -190, oy: -20, h: 108 },
-      { id: 'deadlift_plat', ox:  195, oy: -2,  h: 48 },
-      { id: 'lat_pull',      ox: -335, oy: -12, h: 112 },
-      { id: 'cable_cross',   ox:  335, oy: -12, h: 104 },
-      { id: 'smith',         ox: -115, oy: -26, h: 106 },
+      // Back wall machines (drawn first behind everything)
+      { id: 'smith',         rx: -0.34, oy: -24, h: 108, row: 'back' },
+      { id: 'squat_rack',    rx:  0.34, oy: -24, h: 110, row: 'back' },
+      { id: 'lat_pull',      rx: -0.94, oy: -14, h: 114, row: 'back' },
+      { id: 'cable_cross',   rx:  0.94, oy: -14, h: 108, row: 'back' },
+      // Mid-flank free weights & platforms
+      { id: 'bench',         rx: -0.66, oy: -4,  h: 74,  row: 'mid' },
+      { id: 'dumbbells',     rx:  0.66, oy: -4,  h: 66,  row: 'mid' },
+      { id: 'deadlift_plat', rx:  0.60, oy: 12,  h: 48,  row: 'front' },
+      // Centerpiece gold competition deck right under Henry's sneakers!
+      { id: 'olympic_stage', rx:  0,    oy: 18,  h: 68,  row: 'stage' },
     ];
     for (const sp of eqSpots) {
       if (!ownedEq[sp.id]) continue;
       const img = ART.equip[sp.id];
       if (!img || !img.complete || img.naturalWidth === 0) continue;
-      const dh = sp.h * scale;
+      const rowScale = cw < 520 ? (sp.row === 'stage' ? 0.86 : 0.72) : 1.0;
+      const dh = sp.h * scale * rowScale;
       const dw = dh * (img.naturalWidth / img.naturalHeight);
-      const ex = cw * 0.5 + sp.ox * scale;
+      const ex = cw * 0.5 + sp.rx * maxSpread;
       const ey = floorY + sp.oy * scale;
       ctx.save();
-      ctx.globalAlpha = sp.underHenry ? 0.96 : 0.88;
+      // Grounded elliptical contact shadow under every built piece of equipment
+      ctx.fillStyle = sp.row === 'stage' ? 'rgba(17,24,39,0.42)' : 'rgba(17,24,39,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(ex, ey - 3 * scale, dw * 0.44, Math.max(4, dh * 0.08), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = sp.row === 'back' ? 0.90 : 0.97;
       ctx.drawImage(img, ex - dw * 0.5, ey - dh, dw, dh);
+      // Subtle animated golden gleam on the Olympic Lift Stage!
+      if (sp.row === 'stage') {
+        const pulse = 0.45 + Math.sin(t * 4.2) * 0.35;
+        ctx.fillStyle = `rgba(255, 224, 102, ${pulse.toFixed(2)})`;
+        for (let s = -1; s <= 1; s += 2) {
+          const sx = ex + s * dw * 0.38;
+          const sy = ey - dh * (0.28 + 0.08 * Math.sin(t * 5 + s));
+          const sr = (3 + pulse * 2.5) * scale;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - sr * 1.4); ctx.lineTo(sx + sr * 0.45, sy - sr * 0.45);
+          ctx.lineTo(sx + sr * 1.4, sy); ctx.lineTo(sx + sr * 0.45, sy + sr * 0.45);
+          ctx.lineTo(sx, sy + sr * 1.4); ctx.lineTo(sx - sr * 0.45, sy + sr * 0.45);
+          ctx.lineTo(sx - sr * 1.4, sy); ctx.lineTo(sx - sr * 0.45, sy - sr * 0.45);
+          ctx.closePath(); ctx.fill();
+        }
+      }
       ctx.restore();
     }
 
@@ -6232,14 +6280,20 @@
       const nextW = getBarbellByIdx(nextWIdx);
       const nextWCost = getBarbellCost(nextWIdx);
       const canBuyW = state.gains.gte(nextWCost);
+      const getWeightIconHtml = (bb) => {
+        const k = bb.kind === 'mountain' ? 'everest' : bb.kind;
+        const uri = (NANO_ART_DATA.weights && NANO_ART_DATA.weights[k]) || (NANO_ART_DATA.tiers && NANO_ART_DATA.tiers[k]);
+        if (uri) return `<img src="${uri}" style="width:100%;height:100%;object-fit:contain;" alt="${bb.name}">`;
+        return '🏋️';
+      };
       html += `
         <div class="prestige-hero" style="background:linear-gradient(135deg,#e2e8f0,#94a3b8);">
           <h3>🏋️ WEIGHTS & GYM EQUIPMENT</h3>
           <p>Buy heavier <b>Weights</b> for each run (resets on Whey Rebirth). Buy <b>Gym Equipment</b> for <b>PERMANENT</b> boosts kept across Rebirths!</p>
         </div>
         <div class="section-label"><span>Barbell Weights (Buy Next)</span><span>Owned: ${maxOwnedW + 1}</span></div>
-        <div class="upg-card ${canBuyW ? 'can-afford' : ''}" style="background:linear-gradient(135deg,#fef9c3,#fde68a);">
-          <div class="upg-icon" style="background:#fff;">🏋️</div>
+        <div class="upg-card equip-card ${canBuyW ? 'can-afford' : ''}" style="background:linear-gradient(135deg,#fef9c3,#fde68a);">
+          <div class="upg-icon equip-icon" style="background:#fff;">${getWeightIconHtml(nextW)}</div>
           <div class="upg-info">
             <div class="upg-name">${nextW.name} <span class="lvl-chip">×${fmt(getBarbellGainsMult(nextWIdx))}</span></div>
             <div class="upg-desc">Current: <b>${getBarbellByIdx(activeW).name}</b></div>
@@ -6278,15 +6332,15 @@
         if (eqItem.critAdd) eff += `+${Math.round(eqItem.critAdd * 100)}% Crit `;
         if (eqItem.prAdd) eff += `+${Math.round(eqItem.prAdd * 100)}% Tier `;
         html += `
-          <div class="upg-card ${canAff ? 'can-afford' : ''}" style="${owned ? 'background:#dcfce7;' : ''}">
-            <div class="upg-icon">${(NANO_ART_DATA.equip && NANO_ART_DATA.equip[eqItem.id]) ? `<img src="${NANO_ART_DATA.equip[eqItem.id]}" style="width:100%;height:100%;object-fit:contain;" alt="${eqItem.name}">` : eqItem.icon}</div>
+          <div class="upg-card equip-card ${owned ? 'owned-equip' : ''} ${canAff ? 'can-afford' : ''}">
+            <div class="upg-icon equip-icon">${(NANO_ART_DATA.equip && NANO_ART_DATA.equip[eqItem.id]) ? `<img src="${NANO_ART_DATA.equip[eqItem.id]}" style="width:100%;height:100%;object-fit:contain;" alt="${eqItem.name}">` : eqItem.icon}</div>
             <div class="upg-info">
-              <div class="upg-name">${eqItem.name} ${owned ? '<span class="lvl-chip" style="background:#15803d;color:#fff;">OWNED</span>' : ''}</div>
+              <div class="upg-name">${eqItem.name} ${owned ? '<span class="lvl-chip" style="background:#15803d;color:#fff;">BUILT</span>' : ''}</div>
               <div class="upg-desc">${eqItem.desc}</div>
               <div class="upg-effect" style="color:#0f766e;">${eff}</div>
             </div>
-            <button class="upg-buy" data-equip="${eqItem.id}" style="background:${owned ? '#15803d' : '#0284c7'};" ${owned ? 'disabled' : canAff ? '' : 'disabled'}>
-              <span>${owned ? 'BUILT' : fmt(cost)}</span>
+            <button class="upg-buy ${owned ? 'equip-built-btn' : ''}" data-equip="${eqItem.id}" ${owned ? 'disabled' : canAff ? '' : 'disabled'}>
+              <span>${owned ? 'OWNED' : fmt(cost)}</span>
             </button>
           </div>`;
       }
