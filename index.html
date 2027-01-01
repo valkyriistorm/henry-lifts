@@ -1398,7 +1398,7 @@
     background-position: center !important;
     border: none !important;
     box-shadow: 0 3px 0 rgba(17, 24, 39, 0.55) !important;
-    text-shadow: 0 1.5px 0 rgba(17, 24, 39, 0.85), 1px 0 0 rgba(17, 24, 39, 0.55) !important;
+    text-shadow: -1.2px -1.2px 0 #111827, 1.2px -1.2px 0 #111827, -1.2px 1.2px 0 #111827, 1.2px 1.2px 0 #111827, 0 2px 0 #111827 !important;
     transition: transform 0.08s ease, filter 0.12s ease !important;
   }
   .upg-buy:hover:not(:disabled),
@@ -1436,8 +1436,9 @@
   .upg-buy:disabled,
   .prestige-action:disabled,
   .big-lift-btn:disabled {
-    filter: grayscale(0.75) brightness(0.78) !important;
-    opacity: 0.72 !important;
+    filter: grayscale(0.68) brightness(0.84) !important;
+    opacity: 0.88 !important;
+    color: #f9fafb !important;
     cursor: default;
   }
   #btn-buy-str, #btn-buy-next-weight, #btn-manual-lift, .splash-play-btn {
@@ -5150,12 +5151,12 @@
 
     // Exact per-outfit sleeveless vest shoulder socket anchors (measured directly from preview_sleeveless_all6.png!)
     const OUTFIT_RIG = {
-      hoodie:    { sx: 0.118, sy: 0.258, collar: 0.175, foot: 0.97 },
-      tracksuit: { sx: 0.130, sy: 0.270, collar: 0.195, foot: 0.96 },
-      singlet:   { sx: 0.145, sy: 0.240, collar: 0.155, foot: 0.97 },
-      chef:      { sx: 0.120, sy: 0.252, collar: 0.175, foot: 0.93 },
-      hero:      { sx: 0.138, sy: 0.268, collar: 0.200, foot: 0.93 },
-      tuxedo:    { sx: 0.132, sy: 0.220, collar: 0.125, foot: 0.97 },
+      hoodie:    { sx: 0.106, sy: 0.262, collar: 0.175, foot: 0.97 },
+      tracksuit: { sx: 0.122, sy: 0.270, collar: 0.195, foot: 0.96 },
+      singlet:   { sx: 0.136, sy: 0.244, collar: 0.155, foot: 0.97 },
+      chef:      { sx: 0.112, sy: 0.256, collar: 0.175, foot: 0.93 },
+      hero:      { sx: 0.130, sy: 0.268, collar: 0.200, foot: 0.93 },
+      tuxedo:    { sx: 0.124, sy: 0.224, collar: 0.125, foot: 0.97 },
     };
     const rig = OUTFIT_RIG[eq.id] || OUTFIT_RIG.hoodie;
 
@@ -5228,7 +5229,7 @@
       if (side < 0) ctx.scale(1, -1);
       if (upperImg && upperImg.complete && upperImg.naturalWidth > 0) {
         // Preserve each tier's TRUE aspect ratio so toothpick stays thin and Hulk/God-Tier towers HUGE!
-        const drawW = uLen * 1.32;
+        const drawW = uLen * 1.18;
         const naturalH = drawW * (upperImg.naturalHeight / upperImg.naturalWidth);
         const drawH = naturalH * armTier.scaleH * (1 + flexAmt * 0.08);
         // Subtle golden pulsing aura glow on Cosmic God-Tier arms!
@@ -5236,7 +5237,7 @@
           ctx.shadowColor = '#ffd23f';
           ctx.shadowBlur = 12 + Math.sin(t * 8) * 5;
         }
-        ctx.drawImage(upperImg, -uLen * 0.16, -drawH * 0.52, drawW, drawH);
+        ctx.drawImage(upperImg, -uLen * 0.08, -drawH * 0.50, drawW, drawH);
         ctx.shadowBlur = 0;
       } else {
         const tW = (8.5 + bicepGrow * 16) * scale;
@@ -5257,9 +5258,11 @@
       ctx.rotate(fAng);
       if (side < 0) ctx.scale(1, -1);
       if (forearmImg && forearmImg.complete && forearmImg.naturalWidth > 0) {
-        const drawW = fLen * 1.32;
-        const drawH = drawW * (forearmImg.naturalHeight / forearmImg.naturalWidth) * (armTier.key === 't7' ? 1.15 : 1.0);
-        ctx.drawImage(forearmImg, -fLen * 0.18, -drawH * 0.50, drawW, drawH);
+        const isScrawnyF = armTier.forearm === 'fScrawny';
+        const drawW = fLen * (isScrawnyF ? 1.10 : 1.14);
+        const hScale = isScrawnyF ? 1.52 : (armTier.key === 't7' ? 1.15 : 1.0);
+        const drawH = drawW * (forearmImg.naturalHeight / forearmImg.naturalWidth) * hScale;
+        ctx.drawImage(forearmImg, -fLen * (isScrawnyF ? 0.06 : 0.08), -drawH * 0.50, drawW, drawH);
       } else {
         const tW = (7.5 + bicepGrow * 11) * scale;
         ctx.lineCap = 'round';
