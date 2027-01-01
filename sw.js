@@ -1,4 +1,4 @@
-const CACHE_NAME = 'henry-lifts-v11';
+const CACHE_NAME = 'henry-lifts-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -32,7 +32,7 @@ self.addEventListener('fetch', (event) => {
   const isDoc = req.mode === 'navigate' || req.destination === 'document';
   if (isDoc) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
