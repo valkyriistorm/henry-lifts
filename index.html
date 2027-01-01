@@ -1161,6 +1161,65 @@
     background: #fff;
   }
 
+  .lb-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 7px 10px;
+    background: var(--card);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .lb-row.me {
+    background: linear-gradient(90deg, #fff3cd, #fde68a);
+  }
+  .lb-rank {
+    font-size: 16px;
+    font-weight: 900;
+    min-width: 30px;
+    text-align: center;
+  }
+  .lb-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .lb-name {
+    font-size: 14px;
+    font-weight: 900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lb-meta {
+    font-size: 10.5px;
+    color: var(--muted);
+    font-weight: 800;
+  }
+  .lb-score {
+    text-align: right;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--red);
+    white-space: nowrap;
+  }
+  .lb-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .lb-input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    background: #fff;
+  }
+
   /* Toast notifications */
   #toasts {
     position: fixed;
@@ -1535,6 +1594,7 @@
       <button class="icon-btn" id="btn-notation" title="Switch Number Format">STD</button>
       <button class="icon-btn" id="btn-bgm" title="Toggle Workout Music">🎵</button>
       <button class="icon-btn" id="btn-sound" title="Toggle Sound Effects">🔊</button>
+      <button class="icon-btn" id="btn-leaderboard" title="Leaderboard">👑</button>
       <button class="icon-btn" id="btn-ach" title="Achievements">🏆<span class="badge-dot" id="ach-badge">0</span></button>
       <button class="icon-btn" id="btn-settings" title="Save / Settings">⚙️</button>
     </div>
@@ -3018,6 +3078,8 @@
       bgmMuted: false,
       autoBuyOn: false,
       shopHidden: false,
+      playerId: '',
+      playerName: '',
       lastSaveTime: Date.now(),
       // Transient (not saved)
     };
@@ -3323,6 +3385,8 @@
       autoLiftUnlocked: Boolean(state.autoLiftUnlocked),
       autoLiftOn: Boolean(state.autoLiftOn),
       shopHidden: Boolean(state.shopHidden),
+      playerId: state.playerId || '',
+      playerName: state.playerName || '',
       totalTaps: state.totalTaps,
       beastCount: state.beastCount,
       goldenCaught: state.goldenCaught,
@@ -3361,6 +3425,8 @@
       autoLiftUnlocked: Boolean(obj.autoLiftUnlocked),
       autoLiftOn: Boolean(obj.autoLiftOn),
       shopHidden: Boolean(obj.shopHidden),
+      playerId: String(obj.playerId || ''),
+      playerName: String(obj.playerName || ''),
       bgmMuted: Boolean(obj.bgmMuted),
     };
   }
@@ -5969,6 +6035,118 @@
     if (!state.muted) sfx.buy();
   });
 
+  /* Shared Cloud Leaderboard (Cloudflare Worker + D1) */
+  const LB_API = 'https://henry-lifts-leaderboard.valkyriistorm.workers.dev';
+  let lbSyncTimer = 0;
+
+  function ensurePlayerId() {
+    if (!state.playerId) {
+      state.playerId = 'hl_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      saveGame();
+    }
+    return state.playerId;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+  }
+
+  async function fetchLeaderboard(submitScore = false) {
+    const id = ensurePlayerId();
+    if (submitScore && state.playerName && state.playerName.trim()) {
+      const res = await fetch(`${LB_API}/score`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id,
+          name: state.playerName.trim().slice(0, 24),
+          gainsLog: Math.max(0, state.allTimeGains.log10()),
+          gainsText: fmt(state.allTimeGains),
+          tier: state.prLevel || 0,
+          strLvl: state.baseStrLvl || 0,
+          outfit: state.equippedOutfit || 'hoodie',
+        }),
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+    const res = await fetch(`${LB_API}/scores`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  }
+
+  function renderLeaderboardRows(scores) {
+    const listEl = document.getElementById('lb-list');
+    if (!listEl) return;
+    if (!scores || !scores.length) {
+      listEl.innerHTML = `<div style="text-align:center;color:#6f6259;padding:16px;font-weight:800;">No scores yet — enter your name and hit POST!</div>`;
+      return;
+    }
+    const medals = ['🥇', '🥈', '🥉'];
+    listEl.innerHTML = scores.map((row, idx) => {
+      const isMe = row.id === state.playerId;
+      const rank = idx < 3 ? medals[idx] : `#${idx + 1}`;
+      const outfitObj = OUTFITS.find(o => o.id === row.outfit);
+      const outfitName = outfitObj ? outfitObj.name : 'Hoodie';
+      return `
+        <div class="lb-row ${isMe ? 'me' : ''}">
+          <div class="lb-rank">${rank}</div>
+          <div class="lb-info">
+            <div class="lb-name">${escapeHtml(row.name)}${isMe ? ' (YOU)' : ''}</div>
+            <div class="lb-meta">Tier ${Number(row.tier) || 0} · STR Lv.${Number(row.str_lvl || 0).toLocaleString()} · ${escapeHtml(outfitName)}</div>
+          </div>
+          <div class="lb-score">${escapeHtml(row.gains_text)}<div style="font-size:9px;color:#6f6259;">GAINS</div></div>
+        </div>`;
+    }).join('');
+  }
+
+  async function openLeaderboardModal() {
+    ensurePlayerId();
+    const curName = escapeHtml(state.playerName || '');
+    openModal('👑 Leaderboard', `
+      <div class="lb-form">
+        <input class="lb-input" id="lb-name-input" type="text" maxlength="24" placeholder="Your name (e.g. Derek)" value="${curName}">
+        <button id="lb-post-btn" style="background:#22c55e;color:#fff;padding:8px 12px;font-size:12px;white-space:nowrap;">POST</button>
+      </div>
+      <div id="lb-status" style="font-size:11px;color:#6f6259;text-align:center;min-height:14px;">Loading scores...</div>
+      <div id="lb-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+    `, [
+      { label: '🔄 Refresh', bg: '#fde68a', onClick: () => refreshLeaderboardUI(false) },
+      { label: 'Close', bg: '#e5dac5', onClick: closeModal },
+    ]);
+
+    const postBtn = document.getElementById('lb-post-btn');
+    const nameInput = document.getElementById('lb-name-input');
+    const doPost = async () => {
+      const n = (nameInput.value || '').trim().slice(0, 24);
+      if (!n) {
+        const st = document.getElementById('lb-status');
+        if (st) st.textContent = 'Enter a name first!';
+        return;
+      }
+      state.playerName = n;
+      saveGame();
+      await refreshLeaderboardUI(true);
+    };
+    if (postBtn) postBtn.addEventListener('click', doPost);
+    if (nameInput) nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doPost(); });
+
+    await refreshLeaderboardUI(Boolean(state.playerName));
+  }
+
+  async function refreshLeaderboardUI(submit) {
+    const st = document.getElementById('lb-status');
+    if (st) st.textContent = submit ? 'Posting your Gains...' : 'Refreshing...';
+    try {
+      const data = await fetchLeaderboard(submit);
+      renderLeaderboardRows(data.scores || []);
+      if (st) st.textContent = submit ? 'Posted! Auto-syncs every minute.' : 'Live global scores';
+    } catch (_) {
+      if (st) st.textContent = 'Offline or connecting — try Refresh in a moment!';
+    }
+  }
+
+  document.getElementById('btn-leaderboard').addEventListener('click', openLeaderboardModal);
   document.getElementById('btn-ach').addEventListener('click', showAchievementsModal);
   document.getElementById('btn-settings').addEventListener('click', showSettingsModal);
 
@@ -6288,6 +6466,15 @@
     if (saveTimer >= 5) {
       saveTimer = 0;
       saveGame();
+    }
+
+    // Silent leaderboard auto-sync every 60s once player sets a name
+    if (state.playerName && state.playerName.trim()) {
+      lbSyncTimer += dt;
+      if (lbSyncTimer >= 60) {
+        lbSyncTimer = 0;
+        fetchLeaderboard(true).catch(() => {});
+      }
     }
 
     requestAnimationFrame(tick);
