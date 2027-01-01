@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fff6e5">
 <title>HENRY LIFTS! — Infinite Gains</title>
 <style>
   :root {
@@ -44,8 +47,10 @@
     background: #231f20;
     color: var(--ink);
     overflow: hidden;
+    overscroll-behavior: none;
     user-select: none;
     -webkit-user-select: none;
+    touch-action: manipulation;
   }
 
   button {
@@ -82,6 +87,10 @@
     height: 100vh;
     height: 100dvh;
     width: 100vw;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
     background:
       radial-gradient(circle at 12% 10%, rgba(255, 210, 63, 0.18), transparent 40%),
       radial-gradient(circle at 90% 90%, rgba(232, 69, 60, 0.16), transparent 45%),
@@ -257,7 +266,7 @@
     overflow: hidden;
     background: #f5e1bd;
     cursor: pointer;
-    touch-action: manipulation;
+    touch-action: none;
   }
 
   #game-canvas {
@@ -757,6 +766,9 @@
   #shop-content {
     flex: 1;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
     padding: 10px;
     display: flex;
     flex-direction: column;
@@ -1140,33 +1152,217 @@
     100% { opacity: 0; transform: translateY(-14px) scale(0.95); }
   }
 
-  /* Responsive mobile layout */
+  /* Responsive mobile layout (portrait phones & tablets) */
   @media (max-width: 860px) {
     #main {
       flex-direction: column;
     }
     #stage-panel {
       flex: none;
-      height: 49vh;
-      min-height: 290px;
-      padding: 6px;
-      gap: 6px;
+      height: 46vh;
+      height: 46dvh;
+      min-height: 255px;
+      padding: 6px 6px 4px 6px;
+      gap: 5px;
+    }
+    .stage-card {
+      min-height: 195px;
+      border-width: 3px;
+      border-radius: 12px;
     }
     #shop-panel {
       width: 100%;
       max-width: none;
       flex: 1;
       border-left: none;
-      border-top: 4px solid var(--ink);
+      border-top: 3px solid var(--ink);
     }
     .brand { display: none; }
-    #topbar { padding: 6px 8px; gap: 6px; }
-    .stat-pill.primary { min-width: 112px; }
-    .stat-value { font-size: 14px; }
-    .pr-overlay { max-width: 185px; }
-    #pr-active-box { width: 175px; }
+    #topbar {
+      padding: 5px 6px;
+      gap: 5px;
+      flex-wrap: nowrap;
+      border-bottom-width: 3px;
+    }
+    .stat-strip {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      min-width: 0;
+      gap: 5px;
+      padding-bottom: 1px;
+    }
+    .stat-strip::-webkit-scrollbar { display: none; }
+    .stat-pill {
+      flex-shrink: 0;
+      padding: 3px 7px;
+      border-width: 2px;
+      border-radius: 8px;
+      min-width: 68px;
+    }
+    .stat-pill.primary { min-width: 96px; }
+    .stat-label { font-size: 7.5px; }
+    .stat-value { font-size: 13px; }
+    .stat-sub { font-size: 8px; }
+    .top-actions {
+      flex-shrink: 0;
+      gap: 3px;
+    }
+    .icon-btn {
+      padding: 4px 6px;
+      min-width: 30px;
+      min-height: 30px;
+      font-size: 11px;
+      border-width: 2px;
+    }
+    .venue-tag {
+      top: 6px;
+      left: 6px;
+      gap: 3px;
+    }
+    .pill-badge {
+      font-size: 9px;
+      padding: 2px 7px;
+      border-width: 2px;
+    }
+    #track-badge {
+      font-size: 8px !important;
+      padding: 2px 6px;
+    }
+    .pr-overlay {
+      top: 6px;
+      right: 6px;
+      max-width: 168px;
+    }
+    #pr-btn {
+      font-size: 9.5px;
+      padding: 4px 8px;
+      border-width: 2px;
+      line-height: 1.1;
+    }
+    .tier-mini-icon {
+      width: 18px;
+      height: 18px;
+    }
+    #pr-active-box {
+      width: 158px;
+      padding: 5px 7px;
+      border-width: 2px;
+    }
+    .object-tag {
+      bottom: 6px;
+      left: 50%;
+    }
+    #speech-bubble {
+      left: 8px;
+      top: 56px;
+      font-size: 10px;
+      padding: 4px 8px;
+      max-width: 44%;
+      border-width: 2px;
+    }
     .tap-hint { display: none; }
-    .big-lift-btn { display: none; }
+    .ticker { display: none; }
+    .pump-row {
+      padding: 5px 8px;
+      gap: 6px;
+      border-width: 3px;
+      border-radius: 10px;
+    }
+    .pump-label { font-size: 10px; }
+    .pump-track { height: 18px; border-width: 2px; }
+    .pump-mult { font-size: 11px; min-width: 38px; }
+    #btn-manual-lift { display: none; }
+    #btn-auto-lift {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 8px;
+      min-height: 30px;
+      font-size: 9.5px;
+      border-width: 2px;
+      flex-shrink: 0;
+    }
+    .shop-tabs {
+      padding: 5px 4px 0 4px;
+      gap: 2px;
+    }
+    .tab-btn {
+      min-height: 36px;
+      font-size: 8.8px;
+      padding: 4px 1px;
+      border-width: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+    }
+    .buy-bar {
+      padding: 5px 6px;
+      gap: 4px;
+    }
+    .buy-qty-btn, .buy-all-btn {
+      min-height: 32px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+    }
+    #shop-content {
+      padding: 7px 6px 14px 6px;
+      gap: 6px;
+    }
+    .upg-card {
+      padding: 7px 8px;
+      gap: 7px;
+      border-width: 2.5px;
+    }
+    .upg-icon {
+      width: 38px;
+      height: 38px;
+      font-size: 20px;
+    }
+    .upg-name { font-size: 12px; }
+    .upg-desc { font-size: 9.5px; }
+    .upg-effect { font-size: 10px; }
+    .upg-buy {
+      min-width: 68px;
+      min-height: 44px;
+      padding: 5px 7px;
+      font-size: 11px;
+    }
+    .modal-box {
+      width: 94vw;
+      max-height: 86dvh;
+    }
+    #toasts {
+      top: 58px;
+      width: 92vw;
+    }
+    .toast {
+      font-size: 11px;
+      padding: 5px 12px;
+      text-align: center;
+    }
+  }
+
+  /* Landscape phone layout: compact side-by-side split! */
+  @media (max-height: 500px) and (orientation: landscape) {
+    #main { flex-direction: row; }
+    #stage-panel {
+      flex: 1.15;
+      height: auto;
+      min-height: 0;
+      padding: 5px;
+    }
+    #shop-panel {
+      width: 44vw;
+      max-width: 340px;
+      border-top: none;
+      border-left: 3px solid var(--ink);
+    }
+    .ticker { display: none; }
+    #topbar { padding: 3px 8px; }
   }
 </style>
 </head>
