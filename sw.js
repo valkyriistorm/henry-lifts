@@ -1,4 +1,4 @@
-const CACHE_NAME = 'henry-lifts-v2';
+const CACHE_NAME = 'henry-lifts-v3';
 const ASSETS = [
   './',
   './index.html',
