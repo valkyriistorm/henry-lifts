@@ -163,10 +163,13 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    flex: 1;
-    min-width: 240px;
-    flex-wrap: wrap;
+    flex: 1 1 0%;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
   }
+  .stat-strip::-webkit-scrollbar { display: none; }
 
   .stat-pill {
     background: var(--card);
@@ -1169,9 +1172,23 @@
     min-height: 0;
   }
 
+  #shop-collapse-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px 0 8px;
+    flex-shrink: 0;
+  }
+
   #btn-toggle-shop {
-    background: var(--yellow);
-    position: relative;
+    width: 100%;
+    padding: 4px 10px;
+    font-size: 10.5px;
+    letter-spacing: 0.4px;
+    background: var(--cream-2);
+    border-width: 2px;
+    border-radius: 8px;
+    box-shadow: 1.5px 1.5px 0 var(--ink);
   }
 
   #btn-toggle-shop.shop-closed {
@@ -1187,12 +1204,12 @@
       flex: none;
       height: 46vh;
       height: 46dvh;
-      min-height: 255px;
+      min-height: 245px;
       padding: 6px 6px 4px 6px;
       gap: 5px;
     }
     .stage-card {
-      min-height: 195px;
+      min-height: 185px;
       border-width: 3px;
       border-radius: 12px;
     }
@@ -1204,13 +1221,18 @@
       border-top: 3px solid var(--ink);
     }
     .brand { display: none; }
+    /* Clean 2-row topbar on mobile: zero overlap between stats and action buttons! */
     #topbar {
       padding: 5px 6px;
-      gap: 5px;
+      gap: 4px;
+      flex-direction: column;
+      align-items: stretch;
       flex-wrap: nowrap;
       border-bottom-width: 3px;
     }
     .stat-strip {
+      width: 100%;
+      flex: none;
       flex-wrap: nowrap;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -1232,13 +1254,16 @@
     .stat-value { font-size: 13px; }
     .stat-sub { font-size: 8px; }
     .top-actions {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
       flex-shrink: 0;
-      gap: 3px;
+      gap: 5px;
     }
     .icon-btn {
-      padding: 4px 6px;
-      min-width: 30px;
-      min-height: 30px;
+      padding: 3px 8px;
+      min-width: 34px;
+      min-height: 28px;
       font-size: 11px;
       border-width: 2px;
     }
@@ -1442,7 +1467,6 @@
       <button class="icon-btn" id="btn-bgm" title="Toggle Workout Music">🎵</button>
       <button class="icon-btn" id="btn-sound" title="Toggle Sound Effects">🔊</button>
       <button class="icon-btn" id="btn-ach" title="Achievements">🏆<span class="badge-dot" id="ach-badge">0</span></button>
-      <button class="icon-btn" id="btn-toggle-shop" title="Hide / Show Upgrades">🛒</button>
       <button class="icon-btn" id="btn-settings" title="Save / Settings">⚙️</button>
     </div>
   </header>
@@ -1504,6 +1528,9 @@
 
     <!-- RIGHT: SHOP PANEL -->
     <aside id="shop-panel">
+      <div id="shop-collapse-bar">
+        <button id="btn-toggle-shop" title="Hide Upgrades">▼ HIDE UPGRADES</button>
+      </div>
       <div class="shop-tabs">
         <button class="tab-btn active" data-tab="lift">💪 LIFT<span class="tab-dot" id="dot-lift"></span></button>
         <button class="tab-btn" data-tab="bros">🤝 BROS<span class="tab-dot" id="dot-bros"></span></button>
@@ -5603,7 +5630,7 @@
     if (topBtn) {
       topBtn.classList.toggle('shop-closed', hidden);
       topBtn.title = hidden ? 'Show Upgrades' : 'Hide Upgrades';
-      topBtn.textContent = hidden ? '🛒' : '✖';
+      topBtn.textContent = hidden ? '▲ SHOW UPGRADES' : '▼ HIDE UPGRADES';
     }
     if (fabBtn) fabBtn.style.display = hidden ? 'inline-flex' : 'none';
     if (typeof resizeCanvas === 'function') {
