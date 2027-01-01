@@ -5134,6 +5134,7 @@
     }
     uiDirty = true;
     updateHUD();
+    if (won) syncLeaderboardSoon(true);
   }
 
   function buyOutfit(id) {
@@ -5160,6 +5161,7 @@
     say(`OH YEAH, CHECK OUT THE ${o.name.toUpperCase()}!`, 3.2);
     uiDirty = true;
     saveGame();
+    syncLeaderboardSoon(true);
   }
 
   function getBuyCount(currency, baseCost, growth, owned) {
@@ -5793,7 +5795,10 @@
 
   /* Modals */
   const modalBackdrop = document.getElementById('modal-backdrop');
-  function closeModal() { modalBackdrop.classList.remove('open'); }
+  function closeModal() {
+    modalBackdrop.classList.remove('open');
+    if (lbModalPoll) { clearInterval(lbModalPoll); lbModalPoll = null; }
+  }
   document.getElementById('modal-close').addEventListener('click', closeModal);
   modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
 
@@ -6035,16 +6040,41 @@
     if (!state.muted) sfx.buy();
   });
 
-  /* Shared Cloud Leaderboard (Cloudflare Worker + D1) */
+  /* Shared Cloud Leaderboard (Cloudflare Worker + D1 — auto-connects & live-updates!) */
   const LB_API = 'https://henry-lifts-leaderboard.valkyriistorm.workers.dev';
   let lbSyncTimer = 0;
+  let lbLastPush = 0;
+  let lbModalPoll = null;
+  let lbConnected = false;
 
   function ensurePlayerId() {
+    let changed = false;
     if (!state.playerId) {
       state.playerId = 'hl_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-      saveGame();
+      changed = true;
     }
+    if (!state.playerName || !state.playerName.trim()) {
+      const code = Math.floor(1000 + Math.random() * 9000);
+      state.playerName = `Lifter-${code}`;
+      changed = true;
+    }
+    if (changed) saveGame();
     return state.playerId;
+  }
+
+  function syncLeaderboardSoon(force = false) {
+    const now = Date.now();
+    if (!force && now - lbLastPush < 4000) return;
+    lbLastPush = now;
+    if (!navigator.onLine) return;
+    fetchLeaderboard(true).then((data) => {
+      lbConnected = true;
+      if (document.getElementById('lb-list') && data && data.scores) {
+        renderLeaderboardRows(data.scores);
+        const st = document.getElementById('lb-status');
+        if (st) st.textContent = '🟢 Live · Auto-updating';
+      }
+    }).catch(() => { lbConnected = false; });
   }
 
   function escapeHtml(s) {
@@ -6131,20 +6161,35 @@
     if (postBtn) postBtn.addEventListener('click', doPost);
     if (nameInput) nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doPost(); });
 
-    await refreshLeaderboardUI(Boolean(state.playerName));
+    await refreshLeaderboardUI(true);
+    if (lbModalPoll) clearInterval(lbModalPoll);
+    lbModalPoll = setInterval(() => {
+      if (!document.getElementById('lb-list')) {
+        clearInterval(lbModalPoll); lbModalPoll = null; return;
+      }
+      refreshLeaderboardUI(true, true);
+    }, 5000);
   }
 
-  async function refreshLeaderboardUI(submit) {
+  async function refreshLeaderboardUI(submit, silent = false) {
     const st = document.getElementById('lb-status');
-    if (st) st.textContent = submit ? 'Posting your Gains...' : 'Refreshing...';
+    if (st && !silent) st.textContent = submit ? 'Syncing your Gains...' : 'Refreshing...';
     try {
       const data = await fetchLeaderboard(submit);
+      lbConnected = true;
       renderLeaderboardRows(data.scores || []);
-      if (st) st.textContent = submit ? 'Posted! Auto-syncs every minute.' : 'Live global scores';
+      if (st) st.textContent = '🟢 Live · Auto-updating every 5s';
     } catch (_) {
-      if (st) st.textContent = 'Offline or connecting — try Refresh in a moment!';
+      lbConnected = false;
+      if (st) st.textContent = 'Offline — will auto-connect when online';
     }
   }
+
+  window.addEventListener('online', () => syncLeaderboardSoon(true));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncLeaderboardSoon(true);
+  });
+  setTimeout(() => syncLeaderboardSoon(true), 2000);
 
   document.getElementById('btn-leaderboard').addEventListener('click', openLeaderboardModal);
   document.getElementById('btn-ach').addEventListener('click', showAchievementsModal);
@@ -6468,13 +6513,11 @@
       saveGame();
     }
 
-    // Silent leaderboard auto-sync every 60s once player sets a name
-    if (state.playerName && state.playerName.trim()) {
-      lbSyncTimer += dt;
-      if (lbSyncTimer >= 60) {
-        lbSyncTimer = 0;
-        fetchLeaderboard(true).catch(() => {});
-      }
+    // Auto-sync leaderboard every 15s (throttled & silent when offline!)
+    lbSyncTimer += dt;
+    if (lbSyncTimer >= 15) {
+      lbSyncTimer = 0;
+      syncLeaderboardSoon(true);
     }
 
     requestAnimationFrame(tick);
