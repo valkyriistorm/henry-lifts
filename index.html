@@ -3226,13 +3226,13 @@
 
   const ARM_TIERS = [
     { minLvl: 0,   key: 't0', name: 'Comically Scrawny',     forearm: 'fScrawny', hand: 'hScrawny', handSz: 20, scaleH: 1.00 },
-    { minLvl: 5,   key: 't1', name: 'Thin',                  forearm: 'fScrawny', hand: 'hScrawny', handSz: 22, scaleH: 1.05 },
-    { minLvl: 12,  key: 't2', name: 'Slightly Muscled',      forearm: 'fMid',     hand: 'hMid',     handSz: 24, scaleH: 1.05 },
-    { minLvl: 22,  key: 't3', name: 'Toned',                 forearm: 'fMid',     hand: 'hMid',     handSz: 26, scaleH: 1.08 },
-    { minLvl: 35,  key: 't4', name: 'Above Average Biceps',  forearm: 'fMid',     hand: 'hMid',     handSz: 28, scaleH: 1.12 },
-    { minLvl: 50,  key: 't5', name: 'Very Large Biceps',     forearm: 'fHulk',    hand: 'hHulk',    handSz: 31, scaleH: 1.18 },
-    { minLvl: 70,  key: 't6', name: 'Hulk Sized Biceps',     forearm: 'fHulk',    hand: 'hHulk',    handSz: 35, scaleH: 1.25 },
-    { minLvl: 100, key: 't7', name: 'Cosmic God-Tier Biceps',forearm: 'fHulk',    hand: 'hHulk',    handSz: 39, scaleH: 1.32 },
+    { minLvl: 25,  key: 't1', name: 'Thin',                  forearm: 'fScrawny', hand: 'hScrawny', handSz: 22, scaleH: 1.05 },
+    { minLvl: 60,  key: 't2', name: 'Slightly Muscled',      forearm: 'fMid',     hand: 'hMid',     handSz: 24, scaleH: 1.05 },
+    { minLvl: 110, key: 't3', name: 'Toned',                 forearm: 'fMid',     hand: 'hMid',     handSz: 26, scaleH: 1.08 },
+    { minLvl: 175, key: 't4', name: 'Above Average Biceps',  forearm: 'fMid',     hand: 'hMid',     handSz: 28, scaleH: 1.12 },
+    { minLvl: 260, key: 't5', name: 'Very Large Biceps',     forearm: 'fHulk',    hand: 'hHulk',    handSz: 31, scaleH: 1.18 },
+    { minLvl: 375, key: 't6', name: 'Hulk Sized Biceps',     forearm: 'fHulk',    hand: 'hHulk',    handSz: 35, scaleH: 1.25 },
+    { minLvl: 500, key: 't7', name: 'Cosmic God-Tier Biceps',forearm: 'fHulk',    hand: 'hHulk',    handSz: 39, scaleH: 1.32 },
   ];
   let lastArmTierKey = '';
 
@@ -4414,7 +4414,7 @@
     // Power-driven muscle & comical bicep growth tied DIRECTLY to BASE STRENGTH LEVEL!
     // Starts hilariously SCRAWNY at Lv.0 and visibly swells into cannonball biceps as you train!
     const strLvl = state.baseStrLvl || 0;
-    const bicepGrow = Math.min(1, Math.pow(strLvl / 85, 0.72));
+    const bicepGrow = Math.min(1, Math.pow(strLvl / 450, 0.78));
     const muscleProgress = bicepGrow;
     const legLvl = state.liftOwned.legday || 0;
     const legGrowth = Math.min(1, legLvl / 45);
@@ -4484,7 +4484,7 @@
     const legDrawW = baseBodyH * (1 + kneeBend * 0.11);   // fixed normal human leg width!
 
     // Upper torso scales taller & wider as Base Strength climbs (classic heroic skip-leg-day silhouette!)
-    const torsoGrow = 1 + Math.min(0.42, Math.pow(strLvl / 110, 0.68) * 0.42);
+    const torsoGrow = 1 + Math.min(0.42, Math.pow(strLvl / 500, 0.74) * 0.42);
     const torsoW = baseBodyH * swoleWidth * (1 + (torsoGrow - 1) * 0.85);
     const torsoH = baseBodyH * (splitRatio + 0.04) * torsoGrow * (1 - kneeBend * 0.05);
 
@@ -6437,7 +6437,7 @@
 
     // Smooth cinematic camera zoom-out scaled smoothly to every Tier Boss's real-to-human size!
     const normScale = Math.min(cw / 465, ch / 425, 1.19);
-    const torsoGrowTick = 1 + Math.min(0.42, Math.pow((state.baseStrLvl || 0) / 110, 0.68) * 0.42);
+    const torsoGrowTick = 1 + Math.min(0.42, Math.pow((state.baseStrLvl || 0) / 500, 0.74) * 0.42);
     const activeBoss = prActive ? getTierBoss(state.prLevel) : null;
     const lifeLogNow = Math.max(0, state.allTimeGains.log10());
     const curBB = getCurrentBarbell(lifeLogNow);
