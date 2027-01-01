@@ -56,6 +56,8 @@
   button {
     font-family: inherit;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
     border: 3px solid var(--ink);
     border-radius: 10px;
     font-weight: 900;
@@ -267,12 +269,17 @@
     background: #f5e1bd;
     cursor: pointer;
     touch-action: none;
+    -webkit-touch-callout: none;
   }
 
   #game-canvas {
     display: block;
     width: 100%;
     height: 100%;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
   /* Stage Overlays */
@@ -1114,7 +1121,7 @@
     border-radius: 10px;
     padding: 8px;
     font-family: monospace;
-    font-size: 11px;
+    font-size: 16px;
     resize: vertical;
     background: #fff;
   }
@@ -5565,7 +5572,28 @@
   /* =========================================================================
    * 9. EVENT WIRING & MAIN LOOP
    * ========================================================================= */
-  document.getElementById('stage-card').addEventListener('pointerdown', handleCanvasPointer);
+  const stageCardEl = document.getElementById('stage-card');
+  stageCardEl.addEventListener('pointerdown', handleCanvasPointer);
+
+  // Bulletproof iOS Safari / Android Chrome anti-zoom guards:
+  // Blocks double-tap zoom on rapid tapping, pinch-zoom, and long-press callouts
+  // while keeping #pr-btn and all shop buttons 100% clickable!
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt => {
+    document.addEventListener(evt, (e) => { e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('dblclick', (e) => { e.preventDefault(); }, { passive: false });
+  stageCardEl.addEventListener('touchstart', (e) => {
+    if (e.target && e.target.closest('#pr-btn')) return;
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+  stageCardEl.addEventListener('touchend', (e) => {
+    if (e.target && e.target.closest('#pr-btn')) return;
+    e.preventDefault();
+  }, { passive: false });
+  stageCardEl.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+  }, { passive: false });
+  document.getElementById('game-canvas').addEventListener('contextmenu', (e) => e.preventDefault());
   function syncShopVisibility() {
     const appEl = document.getElementById('app');
     const topBtn = document.getElementById('btn-toggle-shop');
