@@ -1404,25 +1404,29 @@
   #lb-rank-badge.show { display: inline-block; }
 
   #pending-chip {
-    position: absolute;
-    bottom: 44px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(30, 24, 21, 0.88);
-    color: #4ade80;
-    border: 2px solid #4ade80;
-    border-radius: 999px;
-    padding: 2px 10px;
-    font-size: 10px;
-    font-weight: 900;
-    letter-spacing: 0.3px;
-    pointer-events: none;
-    z-index: 5;
-    opacity: 0;
-    transition: opacity 0.16s ease;
-    white-space: nowrap;
+    display: none !important;
   }
-  #pending-chip.show { opacity: 1; }
+
+  #workout-box {
+    background: rgba(243, 244, 246, 0.96);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 6px 10px;
+    box-shadow: var(--shadow-sm);
+    width: 196px;
+    display: none;
+  }
+  #workout-box.show { display: block; }
+  #workout-box .pr-head {
+    color: var(--ink);
+    font-size: 10px;
+  }
+  #workout-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4b5563, #f97316);
+    transition: width 0.14s ease;
+  }
 
   .upg-card {
     box-shadow: 0 3px 0 rgba(30, 24, 21, 0.92);
@@ -1838,18 +1842,27 @@
 
         <div class="venue-tag">
           <span class="pill-badge" id="venue-badge">🏠 Mom's Basement</span>
-          <span class="pill-badge" id="track-badge" style="font-size:9.5px;background:rgba(30,24,21,0.88);color:#ffd23f;border-color:#ffd23f;">🎵 Basement 808s · 98 BPM</span>
           <span class="pill-badge reality" id="reality-badge" style="display:none;">🌌 Reality #1</span>
         </div>
 
         <div id="buffs-row"></div>
 
         <div class="pr-overlay">
-          <button id="pr-btn">🔥 ATTEMPT PR! #1</button>
+          <div id="workout-box">
+            <div class="pr-head">
+              <span id="workout-title">WORKOUT</span>
+              <span id="workout-pct">0%</span>
+            </div>
+            <div class="bar-track">
+              <div id="workout-fill"></div>
+              <div class="bar-text" id="workout-text">0 / 35.5K</div>
+            </div>
+          </div>
+          <button id="pr-btn" style="display:none;">🔥 TIER 1 CHALLENGE</button>
           <div id="pr-active-box">
             <div class="pr-head">
-              <span id="pr-boss-name">Pickle Jar</span>
-              <span id="pr-timer">10.0s</span>
+              <span id="pr-boss-name">TIER 1 CHALLENGE</span>
+              <span id="pr-timer">14.0s</span>
             </div>
             <div class="bar-track">
               <div class="bar-fill" id="pr-bar"></div>
@@ -2708,9 +2721,6 @@
     const stepSec = stepMs / 1000;
     const s = bgmStep % 32;
 
-    if (lastTrackId && lastTrackId !== tr.id) {
-      showToast(`🎵 Now Playing: "${tr.name}" (${tr.bpm} BPM)`);
-    }
     lastTrackId = tr.id;
 
     // 1. Punchy 808 Kick + automatic sidechain pump on synths
@@ -3330,6 +3340,8 @@
   let prTimeLeft = 10;
   let lastPrBtnKey = '';
   let lastBuffsKey = '';
+  let lastHeadScreenY = 0;
+  let lastHeadScreenX = 0;
   let autoTapAccum = 0;
   let autoBuyAccum = 0;
   let goldenSpawnTimer = 28;
@@ -4885,6 +4897,8 @@
     syncBrandAvatar(curExpr);
 
     const headY = collarY - headR * 0.72;
+    lastHeadScreenX = cx + shakeX;
+    lastHeadScreenY = floorY + (headY - floorY) * camZoom + shakeY;
     const headTilt =
       curExpr === 'beast' ? Math.sin(t * 28) * 0.08 :
       curExpr === 'strain' ? Math.sin(t * 22) * 0.05 :
@@ -5172,11 +5186,24 @@
     setTimeout(() => el.remove(), 2750);
   }
 
+  function alignSpeechBubble() {
+    const b = document.getElementById('speech-bubble');
+    if (!b || !b.classList.contains('show') || !lastHeadScreenY) return;
+    const bh = b.offsetHeight || 34;
+    const topPx = Math.max(46, Math.min(ch - bh - 50, lastHeadScreenY - bh * 0.55));
+    const rightPx = Math.max(cw * 0.5 + 34, cw - lastHeadScreenX + 38);
+    b.style.left = 'auto';
+    b.style.right = `${Math.round(Math.min(cw - 140, rightPx))}px`;
+    b.style.top = `${Math.round(topPx)}px`;
+  }
+
   function say(text, duration = 3.2) {
     const b = document.getElementById('speech-bubble');
     b.textContent = text;
     b.classList.add('show');
     speechTimer = duration;
+    exprPop = Math.max(exprPop, 0.75);
+    alignSpeechBubble();
   }
 
   function cashInPendingReps(flushAll = false) {
@@ -5917,21 +5944,30 @@
     const bbMult = getBarbellGainsMult(activeBBIdx);
     const spdInfo = getLiftSpeedInfo();
     lastBarbellName = bb.name;
-    const tr = getActiveTrack();
-    const hyped = beastTimer > 0 || prActive;
     document.getElementById('venue-badge').textContent = `${v.icon} ${v.name}`;
-    const tb = document.getElementById('track-badge');
-    if (tb) {
-      const bpmNow = tr.bpm + (hyped ? 12 : 0);
-      tb.textContent = state.bgmMuted ? `🔇 ${tr.name}` : `🎵 ${tr.name} · ${bpmNow} BPM${hyped ? ' 🔥' : ''}`;
-    }
     const bgmBtn = document.getElementById('btn-bgm');
-    if (bgmBtn) bgmBtn.title = `Music: ${tr.name} (${tr.bpm} BPM) — click to toggle`;
+    if (bgmBtn) bgmBtn.title = 'Toggle Music';
     const wtDown = document.getElementById('btn-wt-down');
     const wtUp = document.getElementById('btn-wt-up');
     if (wtDown) wtDown.disabled = activeBBIdx <= 0;
     if (wtUp) wtUp.disabled = activeBBIdx >= maxBBIdx;
-    document.getElementById('object-badge').innerHTML = `🏋️ ${spdInfo.itemName} · <span>${spdInfo.speed.toFixed(1)}/s</span> <span style="color:${spdInfo.feelColor};">[${spdInfo.feel}]</span> · <span style="color:#ffd23f;">×${fmt(bbMult)}</span>`;
+    const shortBBName = bb.name
+      .replace(' Bumper Plates', '')
+      .replace(' Plates', '')
+      .replace('Two Cans of Tomato Soup', 'Soup Cans')
+      .replace('Single Marshmallow', 'Marshmallow')
+      .replace('Toaster & Angry Cat', 'Toaster')
+      .replace('Slightly Used Sedan', 'Sedan')
+      .replace('Whole School Bus', 'School Bus')
+      .replace('Skeptical Blue Whale', 'Blue Whale')
+      .replace('Panicked Planet Earth', 'Earth')
+      .replace('The Actual Moon', 'Moon')
+      .replace('The Entire Sun', 'Sun')
+      .replace('Pyramid of Giza', 'Pyramid')
+      .replace("Mom's Grocery Bags (1 Trip)", 'Groceries')
+      .replace('The Concept of Tuesday', 'Tuesday')
+      .replace('Infinite Mass + 1 lb', 'Infinity+1');
+    document.getElementById('object-badge').innerHTML = `${shortBBName} · <span style="color:#ffd23f;">×${fmt(bbMult)}</span>`;
     const rb = document.getElementById('reality-badge');
     if (state.bigBangs > 0) {
       rb.style.display = 'inline-flex';
@@ -5974,46 +6010,44 @@
       if (autoBtn.textContent !== wantTxt) autoBtn.textContent = wantTxt;
     }
 
-    // Tier Lift Overlay (TV -> Fridge -> Couch -> Car -> Bus -> Empire State Building!)
+    // Workout bar until Henry earns enough gains -> then reveal mystery TIER X CHALLENGE button!
     const prBtn = document.getElementById('pr-btn');
     const prBox = document.getElementById('pr-active-box');
+    const wkBox = document.getElementById('workout-box');
     const boss = getTierBoss(state.prLevel);
     if (prActive) {
       prBtn.style.display = 'none';
+      if (wkBox) wkBox.classList.remove('show');
       prBox.classList.add('show');
-      document.getElementById('pr-boss-name').textContent = `TIER ${boss.tierNum}: ${boss.name}`;
+      document.getElementById('pr-boss-name').textContent = `TIER ${boss.tierNum} CHALLENGE`;
       document.getElementById('pr-timer').textContent = `${Math.max(0, prTimeLeft).toFixed(1)}s`;
       const pct = prTarget.isPos() ? Math.min(100, Math.pow(10, prProgress.log10() - prTarget.log10()) * 100) : 100;
       document.getElementById('pr-bar').style.width = `${Number.isFinite(pct) ? pct : 100}%`;
       document.getElementById('pr-bar-text').textContent = `${fmt(prProgress)} / ${fmt(prTarget)}`;
     } else {
-      prBtn.style.display = 'flex';
       prBox.classList.remove('show');
       const target = getPrTarget(state.prLevel);
-      const ready = getTapPower(true).mul(25).add(getGps(true).mul(8)).gte(target);
-      const prBtnKey = `${state.prLevel}:${boss.sprite}:${boss.name}:${ready ? 1 : 0}`;
-      // ONLY rewrite innerHTML when tier or readiness actually changes — otherwise mid-click DOM replacement drops clicks!
-      if (lastPrBtnKey !== prBtnKey) {
-        lastPrBtnKey = prBtnKey;
-        const mini = (NANO_ART_DATA.tiers && NANO_ART_DATA.tiers[boss.sprite])
-          ? `<img class="tier-mini-icon" src="${NANO_ART_DATA.tiers[boss.sprite]}" alt="">`
-          : '🔥';
-        const reqTag = ready ? '' : ` · REQ ${fmt(target)}`;
-        prBtn.innerHTML = `<span class="tier-badge-btn">${mini} TIER ${boss.tierNum}: LIFT ${boss.name.toUpperCase()}!${reqTag}</span>`;
-      }
-      prBtn.classList.toggle('ready-glow', ready);
-    }
-
-    // Live banked rep chip (shows pending payout waiting for rep completion!)
-    const pChip = document.getElementById('pending-chip');
-    if (pChip) {
-      if (pendingReps.length > 0 && beastTimer <= 0) {
-        let pSum = Big.ZERO;
-        for (const r of pendingReps) pSum = pSum.add(r.gain);
-        pChip.textContent = `LOCKOUT: +${fmt(pSum)}`;
-        pChip.classList.add('show');
+      const earnedEnough = state.allTimeGains.gte(target);
+      if (!earnedEnough) {
+        prBtn.style.display = 'none';
+        if (wkBox) {
+          wkBox.classList.add('show');
+          const pct = target.isPos() ? Math.min(100, Math.pow(10, Math.max(0, state.allTimeGains.log10()) - target.log10()) * 100) : 0;
+          const safePct = Number.isFinite(pct) ? Math.max(0, pct) : 0;
+          document.getElementById('workout-title').textContent = `WORKOUT · TIER ${boss.tierNum}`;
+          document.getElementById('workout-pct').textContent = `${Math.floor(safePct)}%`;
+          document.getElementById('workout-fill').style.width = `${safePct}%`;
+          document.getElementById('workout-text').textContent = `${fmt(state.allTimeGains)} / ${fmt(target)}`;
+        }
       } else {
-        pChip.classList.remove('show');
+        if (wkBox) wkBox.classList.remove('show');
+        prBtn.style.display = 'flex';
+        const prBtnKey = `${state.prLevel}:unlocked`;
+        if (lastPrBtnKey !== prBtnKey) {
+          lastPrBtnKey = prBtnKey;
+          prBtn.textContent = `🔥 TIER ${boss.tierNum} CHALLENGE`;
+        }
+        prBtn.classList.add('ready-glow');
       }
     }
 
@@ -6754,6 +6788,7 @@
     // Speech & quote cooldown
     if (speechTimer > 0) {
       speechTimer -= dt;
+      alignSpeechBubble();
       if (speechTimer <= 0) document.getElementById('speech-bubble').classList.remove('show');
     }
     if (quoteCooldown > 0) quoteCooldown -= dt;
