@@ -328,8 +328,37 @@
     position: absolute;
     bottom: 10px;
     left: 10px;
-    pointer-events: none;
-    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    pointer-events: auto;
+    z-index: 6;
+    max-width: calc(100% - 20px);
+  }
+  .wt-step-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1;
+    border: 2.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--yellow);
+    color: var(--ink);
+    box-shadow: 1.5px 1.5px 0 var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .wt-step-btn:disabled {
+    opacity: 0.38;
+    background: #cbd5e1;
+  }
+  .object-tag #object-badge {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .pr-overlay {
@@ -1329,6 +1358,18 @@
     .object-tag {
       bottom: 6px;
       left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100% - 12px);
+      gap: 4px;
+    }
+    .wt-step-btn {
+      width: 26px;
+      height: 26px;
+      font-size: 11px;
+    }
+    .object-tag #object-badge {
+      font-size: 8.5px;
+      padding: 2px 6px;
     }
     #speech-bubble {
       left: 8px;
@@ -1528,7 +1569,9 @@
         <div id="speech-bubble">Is this... soup?</div>
 
         <div class="object-tag">
+          <button class="wt-step-btn" id="btn-wt-down" title="Lighter Weight" aria-label="Lighter weight">◀</button>
           <span class="pill-badge dark" id="object-badge">🏋️ Lifting: Single Marshmallow</span>
+          <button class="wt-step-btn" id="btn-wt-up" title="Heavier Weight" aria-label="Heavier weight">▶</button>
         </div>
 
         <div class="tap-hint">TAP HENRY / SPACE TO LIFT!</div>
@@ -2548,18 +2591,61 @@
   const PROCEDURAL_ADJ = ['Quantum', 'Hyper-Folded', 'Turbo', 'Eldritch', 'Deep-Fried', 'Forbidden', '4D', 'Overclocked', 'Sassy', 'Galactic'];
   const PROCEDURAL_NOUN = ['Couch', 'Whale', 'Treadmill', 'Universe', 'Grocery Bag', 'Pickle Jar', 'Honda Civic', 'Monday', 'Dumbbell', 'Grandma'];
 
-  function getCurrentBarbell(lifetimeLog) {
+  function getUnlockedBarbellIdx(lifetimeLog) {
     if (lifetimeLog >= 155) {
-      const tier = Math.floor((lifetimeLog - 130) / 18);
-      const a = PROCEDURAL_ADJ[tier % PROCEDURAL_ADJ.length];
-      const n = PROCEDURAL_NOUN[(tier * 3 + 1) % PROCEDURAL_NOUN.length];
-      return { name: `${a} ${n} Mk.${tier}`, kind: 'infinity', tier, log: 130 + tier * 18 };
+      return (BARBELLS.length - 1) + Math.max(1, Math.floor((lifetimeLog - 142) / 18));
     }
-    let chosen = BARBELLS[0];
-    for (const b of BARBELLS) {
-      if (lifetimeLog >= b.log) chosen = b;
+    let idx = 0;
+    for (let i = 0; i < BARBELLS.length; i++) {
+      if (lifetimeLog >= BARBELLS[i].log) idx = i;
     }
-    return chosen;
+    return idx;
+  }
+
+  function getBarbellByIdx(idx) {
+    if (idx < BARBELLS.length) {
+      return { ...BARBELLS[Math.max(0, idx)], idx: Math.max(0, idx) };
+    }
+    const tier = idx - (BARBELLS.length - 1);
+    const a = PROCEDURAL_ADJ[tier % PROCEDURAL_ADJ.length];
+    const n = PROCEDURAL_NOUN[(tier * 3 + 1) % PROCEDURAL_NOUN.length];
+    return { name: `${a} ${n} Mk.${tier}`, kind: 'infinity', tier, log: 142 + tier * 18, idx };
+  }
+
+  function getBarbellGainsMult(idx) {
+    return Math.pow(1.25, Math.max(0, idx));
+  }
+
+  function getActiveBarbellIdx(lifetimeLog) {
+    const maxIdx = getUnlockedBarbellIdx(lifetimeLog);
+    const sel = (state && typeof state.selectedBarbellIdx === 'number') ? state.selectedBarbellIdx : -1;
+    if (sel < 0 || sel > maxIdx) return maxIdx;
+    return sel;
+  }
+
+  function getCurrentBarbell(lifetimeLog) {
+    const idx = getActiveBarbellIdx(lifetimeLog);
+    return getBarbellByIdx(idx);
+  }
+
+  let lastUnlockedBarbellIdx = -1;
+
+  function changeBarbell(delta) {
+    const lifeLog = Math.max(0, state.allTimeGains.log10());
+    const maxIdx = getUnlockedBarbellIdx(lifeLog);
+    const curIdx = getActiveBarbellIdx(lifeLog);
+    const nextIdx = Math.max(0, Math.min(maxIdx, curIdx + delta));
+    if (nextIdx === curIdx) return;
+    state.selectedBarbellIdx = nextIdx;
+    const bb = getBarbellByIdx(nextIdx);
+    const mult = getBarbellGainsMult(nextIdx);
+    sfx.buy();
+    barWhipVel += delta > 0 ? 7 : -3;
+    showToast(`🏋️ ${bb.name} (×${fmt(mult)} gains/rep)`);
+    say(delta > 0 ? `${bb.name.toUpperCase()}! LET'S GO!` : `Warming up with ${bb.name}!`, 2.4);
+    uiDirty = true;
+    updateHUD();
+    saveGame();
   }
 
   // Dynamic lifting speed calculated from:
@@ -2904,6 +2990,7 @@
       equippedOutfit: 'hoodie',
       baseStrLvl: 0,
       speedLvl: 0,
+      selectedBarbellIdx: -1,
       autoLiftUnlocked: false,
       autoLiftOn: false,
       totalTaps: 0,
@@ -3125,6 +3212,9 @@
     if (eq.tapMult) base = base.mul(eq.tapMult);
     const wt = state.wheyOwned.w_tap || 0;
     if (wt > 0) base = base.mul(Big.fromLog10(wt * Math.log10(3)));
+    // Heavier selected barbell weights yield MORE gains per rep!
+    const bbIdx = getActiveBarbellIdx(Math.max(0, state.allTimeGains.log10()));
+    base = base.mul(getBarbellGainsMult(bbIdx));
     let total = base.mul(getGlobalMult());
     if (includePump) total = total.mul(getPumpMult());
     // Apply global exponent for true hyper-infinite Big Bang / Creatine scaling
@@ -3213,6 +3303,7 @@
       equippedOutfit: state.equippedOutfit,
       baseStrLvl: state.baseStrLvl || 0,
       speedLvl: state.speedLvl || 0,
+      selectedBarbellIdx: (typeof state.selectedBarbellIdx === 'number') ? state.selectedBarbellIdx : -1,
       autoLiftUnlocked: Boolean(state.autoLiftUnlocked),
       autoLiftOn: Boolean(state.autoLiftOn),
       shopHidden: Boolean(state.shopHidden),
@@ -3250,6 +3341,7 @@
       equippedOutfit: obj.equippedOutfit || 'hoodie',
       baseStrLvl: Number(obj.baseStrLvl || 0),
       speedLvl: Number(obj.speedLvl || 0),
+      selectedBarbellIdx: (typeof obj.selectedBarbellIdx === 'number') ? obj.selectedBarbellIdx : -1,
       autoLiftUnlocked: Boolean(obj.autoLiftUnlocked),
       autoLiftOn: Boolean(obj.autoLiftOn),
       shopHidden: Boolean(obj.shopHidden),
@@ -5405,13 +5497,22 @@
 
     const lifeLog = Math.max(0, state.allTimeGains.log10());
     const v = getCurrentVenue(lifeLog);
-    const bb = getCurrentBarbell(lifeLog);
-    const spdInfo = getLiftSpeedInfo();
-    if (lastBarbellName && lastBarbellName !== bb.name) {
-      showToast(`🏋️ NEW WEIGHT: ${bb.name}! Heavier load — train up!`);
-      say(`WHOA!! ${bb.name.toUpperCase()} IS HEAVY!!`, 3.4);
+    const maxBBIdx = getUnlockedBarbellIdx(lifeLog);
+    if (lastUnlockedBarbellIdx >= 0 && maxBBIdx > lastUnlockedBarbellIdx) {
+      const unlockedBB = getBarbellByIdx(maxBBIdx);
+      // If user was already on the previous max weight (or auto), bump up cleanly!
+      if (state.selectedBarbellIdx === lastUnlockedBarbellIdx) {
+        state.selectedBarbellIdx = maxBBIdx;
+      }
+      showToast(`🔓 NEW WEIGHT: ${unlockedBB.name} (×${fmt(getBarbellGainsMult(maxBBIdx))})!`);
+      say(`WHOA!! UNLOCKED ${unlockedBB.name.toUpperCase()}!!`, 3.2);
       barWhipVel += 8;
     }
+    lastUnlockedBarbellIdx = maxBBIdx;
+    const activeBBIdx = getActiveBarbellIdx(lifeLog);
+    const bb = getBarbellByIdx(activeBBIdx);
+    const bbMult = getBarbellGainsMult(activeBBIdx);
+    const spdInfo = getLiftSpeedInfo();
     lastBarbellName = bb.name;
     const tr = getActiveTrack();
     const hyped = beastTimer > 0 || prActive;
@@ -5423,7 +5524,11 @@
     }
     const bgmBtn = document.getElementById('btn-bgm');
     if (bgmBtn) bgmBtn.title = `Music: ${tr.name} (${tr.bpm} BPM) — click to toggle`;
-    document.getElementById('object-badge').innerHTML = `🏋️ ${spdInfo.itemName} · <span>${spdInfo.speed.toFixed(1)}/s</span> <span style="color:${spdInfo.feelColor};">[${spdInfo.feel}]</span>`;
+    const wtDown = document.getElementById('btn-wt-down');
+    const wtUp = document.getElementById('btn-wt-up');
+    if (wtDown) wtDown.disabled = activeBBIdx <= 0;
+    if (wtUp) wtUp.disabled = activeBBIdx >= maxBBIdx;
+    document.getElementById('object-badge').innerHTML = `🏋️ ${spdInfo.itemName} · <span>${spdInfo.speed.toFixed(1)}/s</span> <span style="color:${spdInfo.feelColor};">[${spdInfo.feel}]</span> · <span style="color:#ffd23f;">×${fmt(bbMult)}</span>`;
     const rb = document.getElementById('reality-badge');
     if (state.bigBangs > 0) {
       rb.style.display = 'inline-flex';
@@ -5635,13 +5740,23 @@
   });
   document.addEventListener('dblclick', (e) => { e.preventDefault(); }, { passive: false });
   stageCardEl.addEventListener('touchstart', (e) => {
-    if (e.target && e.target.closest('#pr-btn')) return;
+    if (e.target && (e.target.closest('#pr-btn') || e.target.closest('.object-tag'))) return;
     if (e.touches && e.touches.length > 1) e.preventDefault();
   }, { passive: false });
   stageCardEl.addEventListener('touchend', (e) => {
-    if (e.target && e.target.closest('#pr-btn')) return;
+    if (e.target && (e.target.closest('#pr-btn') || e.target.closest('.object-tag'))) return;
     e.preventDefault();
   }, { passive: false });
+  ['btn-wt-down', 'btn-wt-up'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      changeBarbell(i === 0 ? -1 : 1);
+    });
+  });
   stageCardEl.addEventListener('touchmove', (e) => {
     e.preventDefault();
   }, { passive: false });
