@@ -903,9 +903,21 @@
   .upg-card.equip-card .upg-icon.equip-icon {
     width: 56px;
     height: 56px;
-    padding: 3px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
     background: linear-gradient(145deg, #f8fafc, #cbd5e1);
     box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 2px 0 rgba(17,24,39,0.25);
+  }
+  .upg-card.equip-card .upg-icon.equip-icon img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
   }
   .upg-card.owned-equip {
     background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
@@ -6435,7 +6447,7 @@
       const getWeightIconHtml = (bb) => {
         const k = bb.kind === 'mountain' ? 'everest' : bb.kind;
         const uri = (NANO_ART_DATA.weights && NANO_ART_DATA.weights[k]) || (NANO_ART_DATA.tiers && NANO_ART_DATA.tiers[k]);
-        if (uri) return `<img src="${uri}" style="width:100%;height:100%;object-fit:contain;" alt="${bb.name}">`;
+        if (uri) return `<img src="${uri}" alt="${bb.name}">`;
         return '🏋️';
       };
       html += `
@@ -6495,7 +6507,7 @@
           : `<span class="eq-tier-chip t1">STARTER</span>`;
         html += `
           <div class="upg-card equip-card ${owned ? 'owned-equip tier-' + lvl : ''} ${canAff ? 'can-afford' : ''}">
-            <div class="upg-icon equip-icon">${iconUri ? `<img src="${iconUri}" style="width:100%;height:100%;object-fit:contain;" alt="${eqItem.name}">` : eqItem.icon}</div>
+            <div class="upg-icon equip-icon">${iconUri ? `<img src="${iconUri}" alt="${eqItem.name}">` : eqItem.icon}</div>
             <div class="upg-info">
               <div class="upg-name">${eqItem.name} ${chipHtml}</div>
               <div class="upg-desc">${eqItem.desc}</div>
